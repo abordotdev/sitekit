@@ -1,0 +1,27 @@
+---
+import { client } from '../lib/active.js'
+// Ostatnia opinia jest już pokazana jako cytat wyróżniony pod "O nas" (patrz
+// About.astro), więc tutaj się nie powtarza — żeby ten sam cytat nie wystąpił
+// dwa razy na tej samej stronie.
+const quoteUsedAbove = client.about.trim() !== '' && client.reviews.length > 0
+const opinie = quoteUsedAbove ? client.reviews.slice(0, -1) : client.reviews
+const maOpinie = opinie.length > 0
+---
+
+{
+  maOpinie && (
+    <section>
+      <div class="srodek">
+        <h2>Opinie</h2>
+        <div class="opinie-siatka">
+          {opinie.map((o) => (
+            <blockquote>
+              <p>{o.text}</p>
+              <footer>{o.author}</footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

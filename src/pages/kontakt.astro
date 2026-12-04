@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { client } from '../lib/active.js'
+import { pickView } from '../templates/registry.js'
+
+const Contact = pickView('contact', client.template)
+const phone = client.phone.replace(/\s/g, '')
+const hasHours = Object.keys(client.hours).length > 0
+---
+
+<Layout title="Kontakt">
+  {
+    Contact ? (
+      <Contact />
+    ) : (
+      <div class="srodek tresc-strony">
+        <h1>Kontakt</h1>
+
+        <div class="kontakt-siatka">
+          <div class="kontakt-dane">
+            <p class="duzy-telefon">
+              <a href={`tel:${phone}`}>{client.phone}</a>
+            </p>
+            <p>{client.address}</p>
+          </div>
+          {hasHours && (
+            <ul class="kontakt-godziny">
+              {Object.entries(client.hours).map(([day, range]) => (
+                <li>
+                  <span>{day}</span>
+                  <span>{range}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <form class="formularz" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value={client.formKey} />
+          <input
+            type="hidden"
+            name="subject"
+            value={`Wiadomosc ze strony ${client.name}`}
+          />
+          {client.siteUrl && (
+            <input
+              type="hidden"
+              name="redirect"
+              value={`${client.siteUrl}/dziekujemy/`}
+            />
+          )}
+          <input
+            type="checkbox"
+            name="botcheck"
+            style="display:none"
+            tabindex="-1"
+            autocomplete="off"
+          />
+
+          <label>
+            Imię i nazwisko
+            <input type="text" name="name" required />
+          </label>
+
+          <label>
+            Adres e-mail
+            <input type="email" name="email" required />
+          </label>
+
+          <label>
+            Wiadomość
+            <textarea name="message" rows="6" required />
+          </label>
+
+          <button type="submit" class="przycisk">
+            Wyślij
+          </button>
+        </form>
+
+        <p class="info-formularza">
+          Wiadomość z tego formularza trafia na skrzynkę {client.name} ({client.email}).
+          Formularz obsługuje zewnętrzna usługa Web3Forms, która przekazuje treść
+          wiadomości na ten adres.
+        </p>
+      </div>
+    )
+  }
+</Layout>

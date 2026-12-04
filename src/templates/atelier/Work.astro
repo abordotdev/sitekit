@@ -1,0 +1,89 @@
+---
+import { client, clientId } from '../../lib/active.js'
+
+const sciezka = (plik) => (plik ? `/images/${clientId}/${plik}` : '')
+---
+
+<style is:inline>
+  .at-page {
+    padding: 8rem 0 5rem;
+  }
+  .at-page-head {
+    margin-bottom: 3rem;
+  }
+  .at-page-head h1 {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    max-width: 12ch;
+  }
+  .at-folio {
+    display: grid;
+    gap: 0;
+  }
+  .at-folio-item {
+    display: grid;
+    gap: 1.25rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--at-line);
+  }
+  @media (min-width: 64rem) {
+    .at-folio-item {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3rem;
+      align-items: center;
+      padding: 2.5rem 0;
+    }
+  }
+  .at-folio-item:last-child {
+    border-bottom: 1px solid var(--at-line);
+  }
+  .at-folio-visual {
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    background: var(--at-dim);
+  }
+  .at-folio-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .at-folio-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--at-signal);
+    margin-bottom: 0.75rem;
+  }
+  .at-folio-item h2 {
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    margin-bottom: 0.85rem;
+  }
+  .at-folio-item p {
+    max-width: 36ch;
+  }
+</style>
+
+<section class="at-page">
+  <div class="at-srodek">
+    <div class="at-page-head">
+      <span class="at-label">Portfolio</span>
+      <h1>Wybrane prace</h1>
+    </div>
+    <div class="at-folio">
+      {
+        client.specialtyItems.map((p) => (
+          <article class="at-folio-item">
+            <div class="at-folio-visual">
+              {p.zdjecie && <img src={sciezka(p.zdjecie)} alt="" loading="lazy" />}
+            </div>
+            <div>
+              {p.extra && <p class="at-folio-tag">{p.extra}</p>}
+              <h2>{p.name}</h2>
+              <p>{p.description}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

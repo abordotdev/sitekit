@@ -1,0 +1,1063 @@
+---
+import { client, clientId } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+const maUslugi = client.services.length > 0
+const maKampanie = client.specialtyItems.length > 0
+const maOpinie = client.reviews.length > 0
+const servicePhotos = client.servicePhotos || []
+const campaignPhotos = client.campaignPhotos || []
+const sciezkaZdj = (plik) => (plik ? `/images/${clientId}/${plik}` : '')
+
+const postGradienty = [
+  'linear-gradient(145deg, #5E4B8A, #8B6FA8)',
+  'linear-gradient(145deg, #7B5FA8, #C8A8D8)',
+  'linear-gradient(145deg, #6A4C93, #E8B4C8)',
+  'linear-gradient(145deg, #4A3A6A, #B896C8)',
+]
+
+const inicjaly = (autor) => {
+  const czesc = String(autor).split(',')[0].trim()
+  return (czesc.charAt(0) || '?').toUpperCase()
+}
+
+const opinieJson = JSON.stringify(client.reviews)
+---
+
+<style is:inline>
+  .sl-feed-shell {
+    padding-block: 1.25rem 3rem;
+  }
+  .sl-feed-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .sl-feed-grid {
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+      align-items: start;
+      gap: 2rem;
+    }
+  }
+
+  .sl-profil {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .sl-profil {
+      display: block;
+      position: sticky;
+      top: 1.25rem;
+    }
+  }
+  .sl-profil-karta {
+    background: var(--sl-bialy);
+    border: 3px solid var(--sl-czarny);
+    border-radius: 1.5rem;
+    padding: 1.35rem;
+    box-shadow: 0.25rem 0.25rem 0 var(--sl-roz);
+  }
+  .sl-profil-cover {
+    height: 4.5rem;
+    border-radius: 1rem;
+    margin: -0.35rem -0.35rem 0;
+    background: var(--sl-gradient-brand);
+    border: 2.5px solid var(--sl-czarny);
+  }
+  .sl-profil-avatar {
+    width: 4.25rem;
+    height: 4.25rem;
+    margin: -2rem auto 0.75rem;
+    border-radius: 50%;
+    border: 3px solid var(--sl-czarny);
+    background: var(--sl-bialy);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-headings);
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: #7c3aed;
+    box-shadow: 0.15rem 0.15rem 0 var(--sl-czarny);
+  }
+  .sl-profil-karta h2 {
+    text-align: center;
+    font-size: 1.25rem;
+    margin-bottom: 0.2rem;
+  }
+  .sl-profil-handle {
+    display: block;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fb7185;
+    margin-bottom: 0.75rem;
+  }
+  .sl-profil-bio {
+    text-align: center;
+    font-size: 0.9rem;
+    margin: 0 auto 1rem;
+    max-width: 22ch;
+  }
+  .sl-profil-meta {
+    display: flex;
+    justify-content: space-around;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    margin-bottom: 1rem;
+    border-top: 2px dashed var(--sl-kreska);
+    border-bottom: 2px dashed var(--sl-kreska);
+  }
+  .sl-profil-meta strong {
+    display: block;
+    font-family: var(--font-headings);
+    font-size: 1.1rem;
+    color: var(--sl-czarny);
+    line-height: 1;
+  }
+  .sl-profil-meta span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--sl-szary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .sl-profil-cta {
+    width: 100%;
+  }
+  .sl-profil-link {
+    display: block;
+    text-align: center;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--sl-czarny);
+  }
+
+  .sl-intro-mobile {
+    display: block;
+    margin-bottom: 1rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--sl-bialy);
+    border: 3px solid var(--sl-czarny);
+    border-radius: 1.25rem;
+    box-shadow: 0.2rem 0.2rem 0 var(--sl-indygo);
+  }
+  @media (min-width: 64rem) {
+    .sl-intro-mobile {
+      display: none;
+    }
+  }
+  .sl-intro-mobile h1 {
+    font-size: 1.55rem;
+    margin-bottom: 0.35rem;
+  }
+  .sl-intro-mobile p {
+    margin-bottom: 0.85rem;
+    font-size: 0.95rem;
+  }
+
+  .sl-feed-kolumna {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 36rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+  @media (min-width: 64rem) {
+    .sl-feed-kolumna {
+      margin-inline: 0;
+      max-width: none;
+    }
+  }
+  .sl-feed-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0 0.15rem;
+  }
+  .sl-feed-label strong {
+    font-family: var(--font-headings);
+    font-size: 1.1rem;
+    color: var(--sl-czarny);
+  }
+  .sl-feed-label span {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--sl-roz);
+  }
+
+  .sl-ig {
+    background: var(--sl-bialy);
+    border: 3px solid var(--sl-czarny);
+    border-radius: 1.35rem;
+    overflow: hidden;
+    box-shadow: var(--sl-cien);
+  }
+  .sl-ig-top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+  }
+  .sl-ig-avatar {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 50%;
+    border: 2.5px solid var(--sl-czarny);
+    background: var(--sl-gradient-brand);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-headings);
+    font-weight: 700;
+    font-size: 0.75rem;
+  }
+  .sl-ig-meta strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--sl-czarny);
+  }
+  .sl-ig-meta span {
+    font-size: 0.75rem;
+    color: var(--sl-szary);
+    font-weight: 600;
+  }
+  .sl-ig-media {
+    aspect-ratio: 4 / 3;
+    border-top: 2.5px solid var(--sl-czarny);
+    border-bottom: 2.5px solid var(--sl-czarny);
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    text-align: center;
+  }
+  .sl-ig-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .sl-ig-media-tresc {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: end;
+    padding: 1.5rem;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--sl-roz) 88%, transparent) 0%,
+      color-mix(in srgb, var(--sl-roz) 40%, transparent) 50%,
+      transparent 100%
+    );
+  }
+  .sl-ig-media-bez-foto {
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
+  .sl-ig-media h3 {
+    color: #fff;
+    font-size: clamp(1.4rem, 3vw, 1.85rem);
+    margin: 0 0 0.5rem;
+    text-shadow: 0.12rem 0.12rem 0 color-mix(in srgb, #000 35%, transparent);
+  }
+  .sl-ig-media p {
+    color: color-mix(in srgb, #fff 90%, transparent);
+    margin: 0;
+    font-size: 0.95rem;
+    max-width: 28ch;
+  }
+  .sl-ig-actions {
+    display: flex;
+    gap: 1rem;
+    padding: 0.75rem 1rem 0.35rem;
+    font-size: 1.15rem;
+  }
+  .sl-ig-actions button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 0;
+    line-height: 1;
+    transition: transform 0.15s ease;
+  }
+  .sl-ig-actions button:hover {
+    transform: scale(1.15);
+  }
+  .sl-ig-body {
+    padding: 0.35rem 1rem 1.1rem;
+  }
+  .sl-ig-likes {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--sl-czarny);
+    margin-bottom: 0.35rem;
+  }
+  .sl-ig-caption {
+    font-size: 0.92rem;
+    color: var(--sl-szary);
+    margin: 0;
+    max-width: none;
+  }
+  .sl-ig-caption strong {
+    color: var(--sl-czarny);
+  }
+  .sl-ig-cena {
+    display: inline-block;
+    margin-top: 0.65rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 2px solid var(--sl-czarny);
+    background: color-mix(in srgb, var(--sl-roz) 14%, white);
+    color: var(--sl-czarny);
+    font-weight: 800;
+    font-size: 0.82rem;
+  }
+
+  .sl-phone-sekcja {
+    padding-block: 2.5rem 1rem;
+  }
+  .sl-phone-nag {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+  .sl-phone-nag p {
+    margin-inline: auto;
+  }
+  .sl-phone-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .sl-phone {
+    width: min(100%, 20rem);
+    background: var(--sl-czarny);
+    border-radius: 2.4rem;
+    padding: 0.7rem;
+    box-shadow:
+      0.4rem 0.4rem 0 color-mix(in srgb, var(--sl-roz) 70%, transparent),
+      0 1.5rem 3rem color-mix(in srgb, #111 18%, transparent);
+  }
+  .sl-phone-notch {
+    width: 6.5rem;
+    height: 1.1rem;
+    margin: 0.15rem auto 0.65rem;
+    background: #222;
+    border-radius: 999px;
+  }
+  .sl-phone-screen {
+    background: var(--sl-tlo);
+    border-radius: 1.75rem;
+    overflow: hidden;
+    border: 2px solid #333;
+    min-height: 26rem;
+    position: relative;
+  }
+  .sl-phone-track {
+    display: flex;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    touch-action: pan-y;
+  }
+  .sl-phone-slide {
+    flex: 0 0 100%;
+    padding: 1.25rem 1.1rem 3.5rem;
+    min-height: 26rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+  }
+  .sl-phone-slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--sl-roz) 92%, transparent) 0%,
+      color-mix(in srgb, var(--sl-roz) 45%, transparent) 55%,
+      color-mix(in srgb, #111 25%, transparent) 100%
+    );
+    pointer-events: none;
+  }
+  .sl-phone-slide > * {
+    position: relative;
+    z-index: 1;
+  }
+  .sl-phone-slide h3 {
+    font-size: 1.35rem;
+    margin-bottom: 0.65rem;
+    color: #fff;
+  }
+  .sl-phone-slide p {
+    font-size: 0.95rem;
+    max-width: none;
+    color: color-mix(in srgb, #fff 92%, transparent);
+  }
+  .sl-phone-slide-tag {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, #fff 22%, transparent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-bottom: 0.85rem;
+    border: 2px solid color-mix(in srgb, #fff 55%, transparent);
+  }
+  .sl-phone-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+  .sl-phone-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    border: 2px solid var(--sl-czarny);
+    background: var(--sl-bialy);
+    padding: 0;
+    cursor: pointer;
+  }
+  .sl-phone-dot.active {
+    background: var(--sl-gradient-brand);
+    width: 1.35rem;
+    border-radius: 999px;
+  }
+  .sl-phone-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+  }
+  .sl-phone-btn {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    border: 2.5px solid var(--sl-czarny);
+    background: var(--sl-bialy);
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0.12rem 0.12rem 0 var(--sl-czarny);
+  }
+  .sl-phone-btn:hover {
+    background: color-mix(in srgb, var(--sl-roz) 18%, white);
+  }
+
+  .sl-film-sekcja {
+    padding-block: 2.5rem 1rem;
+  }
+  .sl-film-nag {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+  .sl-film-nag p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .sl-filmstrip {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.75rem;
+    scrollbar-width: thin;
+  }
+  .sl-film-klatka {
+    flex: 0 0 min(78%, 16.5rem);
+    scroll-snap-align: start;
+    background: var(--sl-bialy);
+    border: 3px solid var(--sl-czarny);
+    border-radius: 1.15rem;
+    overflow: hidden;
+    min-height: 14rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .sl-film-klatka-bar {
+    height: 0.55rem;
+    background: var(--sl-gradient-brand);
+  }
+  .sl-film-klatka-foto {
+    aspect-ratio: 16 / 10;
+    border-bottom: 2.5px solid var(--sl-czarny);
+    overflow: hidden;
+    background: var(--sl-gradient-miekki);
+  }
+  .sl-film-klatka-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .sl-film-klatka-body {
+    padding: 1.15rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .sl-film-klatka-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #7c3aed;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.55rem;
+  }
+  .sl-film-klatka h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.45rem;
+  }
+  .sl-film-klatka p {
+    font-size: 0.9rem;
+    margin: 0;
+    max-width: none;
+  }
+
+  .sl-stories-sekcja {
+    padding-block: 2.5rem 1rem;
+  }
+  .sl-stories-nag {
+    margin-bottom: 1.15rem;
+  }
+  .sl-stories-row {
+    display: flex;
+    gap: 1.15rem;
+    overflow-x: auto;
+    padding: 0.35rem 0.15rem 0.75rem;
+    scrollbar-width: none;
+  }
+  .sl-stories-row::-webkit-scrollbar {
+    display: none;
+  }
+  .sl-story {
+    flex: 0 0 auto;
+    width: 5.5rem;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+  }
+  .sl-story-ring {
+    width: 4.6rem;
+    height: 4.6rem;
+    margin: 0 auto 0.45rem;
+    border-radius: 50%;
+    padding: 0.2rem;
+    background: var(--sl-gradient-brand);
+    box-shadow: 0.12rem 0.12rem 0 var(--sl-czarny);
+  }
+  .sl-story-ring span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--sl-bialy);
+    border: 2.5px solid var(--sl-czarny);
+    font-family: var(--font-headings);
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: #7c3aed;
+  }
+  .sl-story-name {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--sl-czarny);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sl-story-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    background: color-mix(in srgb, #111 70%, transparent);
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+  }
+  .sl-story-panel.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .sl-story-card {
+    width: min(100%, 22rem);
+    background: var(--sl-bialy);
+    border: 3px solid var(--sl-czarny);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    box-shadow: 0.3rem 0.3rem 0 var(--sl-roz);
+    position: relative;
+  }
+  .sl-story-progress {
+    height: 0.3rem;
+    border-radius: 999px;
+    background: var(--sl-kreska);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+  }
+  .sl-story-progress i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--sl-gradient-brand);
+  }
+  .sl-story-panel.active .sl-story-progress i {
+    animation: sl-story-fill 5s linear forwards;
+  }
+  @keyframes sl-story-fill {
+    to {
+      width: 100%;
+    }
+  }
+  .sl-story-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+  .sl-story-card-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 2.5px solid var(--sl-czarny);
+    background: var(--sl-gradient-brand);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+  }
+  .sl-story-card strong {
+    font-family: var(--font-headings);
+    font-size: 1rem;
+    color: var(--sl-czarny);
+  }
+  .sl-story-card p {
+    color: var(--sl-czarny);
+    font-size: 1.05rem;
+    max-width: none;
+    margin: 0;
+  }
+  .sl-story-close {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 2px solid var(--sl-czarny);
+    background: var(--sl-tlo);
+    font-size: 1.15rem;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sl-phone-track {
+      transition: none;
+    }
+    .sl-story-panel.active .sl-story-progress i {
+      animation: none;
+      width: 100%;
+    }
+  }
+</style>
+
+<section class="sl-feed-shell">
+  <div class="sl-srodek sl-feed-grid">
+    <aside class="sl-profil" aria-label="Profil marki">
+      <div class="sl-profil-karta">
+        <div class="sl-profil-cover" aria-hidden="true"></div>
+        <div class="sl-profil-avatar">SL</div>
+        <h2>{client.name}</h2>
+        <span class="sl-profil-handle">@sociallab</span>
+        <p class="sl-profil-bio">{client.tagline}</p>
+        <div class="sl-profil-meta">
+          <div>
+            <strong>48</strong>
+            <span>marki</span>
+          </div>
+          <div>
+            <strong>340+</strong>
+            <span>kampanie</span>
+          </div>
+          <div>
+            <strong>85M</strong>
+            <span>views</span>
+          </div>
+        </div>
+        <button class="sl-przycisk sl-profil-cta" type="button" data-sl-modal-open>
+          Napisz DM
+        </button>
+        <a class="sl-profil-link" href={`tel:${telefon}`}>Zadzwoń · {client.phone}</a>
+      </div>
+    </aside>
+
+    <div class="sl-feed-kolumna">
+      <div class="sl-intro-mobile">
+        <h1>{client.tagline}</h1>
+        {client.subtitle && <p>{client.subtitle}</p>}
+        <button class="sl-przycisk" type="button" data-sl-modal-open>Napisz DM</button>
+      </div>
+
+      {
+        maUslugi && (
+          <>
+            <div class="sl-feed-label">
+              <strong>Twój feed</strong>
+              <span>usługi · live</span>
+            </div>
+            {client.services.map((u, i) => {
+              const foto = sciezkaZdj(servicePhotos[i])
+              return (
+                <article class="sl-ig sl-reveal">
+                  <div class="sl-ig-top">
+                    <div class="sl-ig-avatar">SL</div>
+                    <div class="sl-ig-meta">
+                      <strong>sociallab</strong>
+                      <span>Sponsored · usługa 0{i + 1}</span>
+                    </div>
+                  </div>
+                  <div
+                    class="sl-ig-media"
+                    style={
+                      !foto
+                        ? `background:${postGradienty[i % postGradienty.length]}`
+                        : undefined
+                    }
+                  >
+                    {foto && (
+                      <img src={foto} alt="" loading="lazy" width="800" height="600" />
+                    )}
+                    <div class={foto ? 'sl-ig-media-tresc' : 'sl-ig-media-bez-foto'}>
+                      <div>
+                        <h3>{u.name}</h3>
+                        <p>{u.price}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sl-ig-actions">
+                    <button type="button" data-sl-like aria-label="Polub">
+                      ♡
+                    </button>
+                    <button type="button" data-sl-modal-open aria-label="Komentarz">
+                      💬
+                    </button>
+                    <button type="button" data-sl-modal-open aria-label="Udostępnij">
+                      ↗
+                    </button>
+                  </div>
+                  <div class="sl-ig-body">
+                    <div class="sl-ig-likes" data-sl-likes>
+                      {120 + i * 37} polubień
+                    </div>
+                    <p class="sl-ig-caption">
+                      <strong>sociallab</strong> {u.description}
+                    </p>
+                    <span class="sl-ig-cena">{u.price}</span>
+                  </div>
+                </article>
+              )
+            })}
+          </>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+{
+  maKampanie && (
+    <section class="sl-phone-sekcja" id="case">
+      <div class="sl-srodek">
+        <div class="sl-phone-nag sl-reveal">
+          <h2>Case studies w kieszeni</h2>
+          <p>Przesuń slajdy w telefonie — prawdziwe kampanie, konkretne wyniki.</p>
+        </div>
+        <div class="sl-phone-wrap sl-reveal">
+          <div class="sl-phone">
+            <div class="sl-phone-notch" aria-hidden="true" />
+            <div class="sl-phone-screen" id="sl-phone">
+              <div class="sl-phone-track" id="sl-phone-track">
+                {client.specialtyItems.map((p, i) => {
+                  const foto = sciezkaZdj(campaignPhotos[i])
+                  const tlo = foto
+                    ? `url(${foto}), ${postGradienty[i % postGradienty.length]}`
+                    : postGradienty[i % postGradienty.length]
+                  return (
+                    <article
+                      class="sl-phone-slide"
+                      style={`background-image:${tlo};background-size:cover;background-position:center`}
+                    >
+                      {p.extra && <span class="sl-phone-slide-tag">{p.extra}</span>}
+                      <h3>{p.name}</h3>
+                      <p>{p.description}</p>
+                    </article>
+                  )
+                })}
+              </div>
+              <div
+                class="sl-phone-dots"
+                id="sl-phone-dots"
+                role="tablist"
+                aria-label="Slajdy"
+              >
+                {client.specialtyItems.map((_, i) => (
+                  <button
+                    class={`sl-phone-dot${i === 0 ? ' active' : ''}`}
+                    type="button"
+                    data-sl-dot={i}
+                    aria-label={`Slajd ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sl-phone-nav">
+          <button
+            class="sl-phone-btn"
+            type="button"
+            data-sl-phone="-1"
+            aria-label="Poprzedni"
+          >
+            ←
+          </button>
+          <button
+            class="sl-phone-btn"
+            type="button"
+            data-sl-phone="1"
+            aria-label="Następny"
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  maKampanie && (
+    <section class="sl-film-sekcja" id="kampanie">
+      <div class="sl-srodek">
+        <div class="sl-film-nag sl-reveal">
+          <div>
+            <h2>{client.specialty}</h2>
+            <p>Filmstrip — przewiń w bok jak taśmę reklamową.</p>
+          </div>
+          <a href="/branzowa/" style="font-weight:800;color:#7C3AED">
+            Zobacz wszystkie →
+          </a>
+        </div>
+        <div class="sl-filmstrip sl-reveal">
+          {client.specialtyItems.map((p, i) => {
+            const foto = sciezkaZdj(campaignPhotos[i])
+            return (
+              <article class="sl-film-klatka">
+                <div class="sl-film-klatka-bar" aria-hidden="true" />
+                {foto && (
+                  <div class="sl-film-klatka-foto">
+                    <img src={foto} alt="" loading="lazy" width="400" height="250" />
+                  </div>
+                )}
+                <div class="sl-film-klatka-body">
+                  {p.extra && <span class="sl-film-klatka-tag">{p.extra}</span>}
+                  <h3>{p.name}</h3>
+                  <p>{p.description}</p>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  maOpinie && (
+    <section class="sl-stories-sekcja" id="opinie">
+      <div class="sl-srodek">
+        <div class="sl-stories-nag sl-reveal">
+          <h2>Stories klientów</h2>
+          <p>Kliknij avatar — otwórz opinię jak story.</p>
+        </div>
+        <div class="sl-stories-row sl-reveal">
+          {client.reviews.map((o, i) => (
+            <button
+              class="sl-story"
+              type="button"
+              data-sl-story={i}
+              aria-label={`Opinia: ${o.author}`}
+            >
+              <div class="sl-story-ring">
+                <span>{inicjaly(o.author)}</span>
+              </div>
+              <span class="sl-story-name">{String(o.author).split(',')[0]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="sl-story-panel" id="sl-story-panel" hidden>
+        <div class="sl-story-card">
+          <button
+            class="sl-story-close"
+            type="button"
+            id="sl-story-close"
+            aria-label="Zamknij"
+          >
+            ×
+          </button>
+          <div class="sl-story-progress">
+            <i />
+          </div>
+          <div class="sl-story-card-top">
+            <div class="sl-story-card-avatar" id="sl-story-av">
+              ?
+            </div>
+            <strong id="sl-story-autor" />
+          </div>
+          <p id="sl-story-tresc" />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script define:vars={{ opinieJson }}>
+  /* global opinieJson */
+  ;(function () {
+    var opinie = JSON.parse(opinieJson)
+
+    document.querySelectorAll('[data-sl-like]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var body = btn.closest('.sl-ig')
+        var likes = body && body.querySelector('[data-sl-likes]')
+        if (!likes) return
+        var n = parseInt(likes.textContent, 10) || 0
+        if (btn.classList.contains('liked')) {
+          btn.classList.remove('liked')
+          btn.textContent = '♡'
+          likes.textContent = n - 1 + ' polubień'
+        } else {
+          btn.classList.add('liked')
+          btn.textContent = '♥'
+          likes.textContent = n + 1 + ' polubień'
+        }
+      })
+    })
+
+    var track = document.getElementById('sl-phone-track')
+    var dots = document.querySelectorAll('[data-sl-dot]')
+    var index = 0
+    var total = track ? track.children.length : 0
+
+    function goTo(i) {
+      if (!track || total === 0) return
+      index = (i + total) % total
+      track.style.transform = 'translateX(' + -index * 100 + '%)'
+      dots.forEach(function (d, di) {
+        d.classList.toggle('active', di === index)
+      })
+    }
+
+    document.querySelectorAll('[data-sl-phone]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        goTo(index + Number(btn.getAttribute('data-sl-phone')))
+      })
+    })
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () {
+        goTo(Number(d.getAttribute('data-sl-dot')))
+      })
+    })
+
+    if (track) {
+      var startX = 0
+      var deltaX = 0
+      track.addEventListener(
+        'touchstart',
+        function (e) {
+          startX = e.changedTouches[0].clientX
+          deltaX = 0
+        },
+        { passive: true },
+      )
+      track.addEventListener(
+        'touchmove',
+        function (e) {
+          deltaX = e.changedTouches[0].clientX - startX
+        },
+        { passive: true },
+      )
+      track.addEventListener('touchend', function () {
+        if (Math.abs(deltaX) > 40) goTo(index + (deltaX < 0 ? 1 : -1))
+      })
+    }
+
+    var panel = document.getElementById('sl-story-panel')
+    var timer = null
+    function openStory(i) {
+      if (!panel || !opinie[i]) return
+      var o = opinie[i]
+      var name = String(o.author).split(',')[0].trim()
+      document.getElementById('sl-story-av').textContent = (
+        name.charAt(0) || '?'
+      ).toUpperCase()
+      document.getElementById('sl-story-autor').textContent = o.author
+      document.getElementById('sl-story-tresc').textContent = '"' + o.text + '"'
+      panel.hidden = false
+      panel.classList.add('active')
+      document.body.style.overflow = 'hidden'
+      var bar = panel.querySelector('.sl-story-progress i')
+      if (bar) {
+        bar.style.animation = 'none'
+        void bar.offsetWidth
+        bar.style.animation = ''
+      }
+      clearTimeout(timer)
+      timer = setTimeout(closeStory, 5000)
+    }
+    function closeStory() {
+      if (!panel) return
+      panel.classList.remove('active')
+      panel.hidden = true
+      document.body.style.overflow = ''
+      clearTimeout(timer)
+    }
+    document.querySelectorAll('[data-sl-story]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openStory(Number(btn.getAttribute('data-sl-story')))
+      })
+    })
+    var closeBtn = document.getElementById('sl-story-close')
+    if (closeBtn) closeBtn.addEventListener('click', closeStory)
+    if (panel) {
+      panel.addEventListener('click', function (e) {
+        if (e.target === panel) closeStory()
+      })
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeStory()
+    })
+  })()
+</script>

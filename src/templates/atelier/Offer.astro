@@ -1,0 +1,60 @@
+---
+import { client } from '../../lib/active.js'
+---
+
+<style is:inline>
+  .at-page {
+    padding: 8rem 0 5rem;
+  }
+  .at-page-head {
+    margin-bottom: 3rem;
+    max-width: 18ch;
+  }
+  .at-page-head h1 {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+  }
+  .at-page .at-service {
+    display: grid;
+    gap: 1rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--at-line);
+  }
+  @media (min-width: 64rem) {
+    .at-page .at-service {
+      grid-template-columns: 1fr 1.3fr auto;
+      align-items: baseline;
+      gap: 2rem;
+    }
+  }
+  .at-page .at-service:last-child {
+    border-bottom: 1px solid var(--at-line);
+  }
+  .at-page .at-service h2 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+  }
+  .at-page .at-service p {
+    max-width: 42ch;
+  }
+  .at-page .at-service-cena {
+    color: var(--at-paper);
+    font-size: 0.9rem;
+  }
+</style>
+
+<section class="at-page">
+  <div class="at-srodek">
+    <div class="at-page-head">
+      <span class="at-label">Oferta</span>
+      <h1>Usługi i zakres</h1>
+    </div>
+    {
+      client.services.map((u) => (
+        <article class="at-service">
+          <h2>{u.name}</h2>
+          <p>{u.description}</p>
+          {u.price && <span class="at-service-cena">{u.price}</span>}
+        </article>
+      ))
+    }
+  </div>
+</section>

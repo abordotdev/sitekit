@@ -1,0 +1,650 @@
+---
+import { client, clientId } from '../../lib/active.js'
+import { buildMenu } from '../../lib/menu.js'
+import { cssVariables } from '../../lib/theme.js'
+
+const { title } = Astro.props
+const menu = buildMenu(client)
+const telefonBezSpacji = client.phone.replace(/\s/g, '')
+const pageTitle = `${title} — ${client.name}`
+const pageDescription = client.pageDescription || client.subtitle || client.tagline
+
+function escXml(wartosc) {
+  return String(wartosc)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+function buildFallbackFavicon(client) {
+  const litera = (client.name.trim().charAt(0) || '?').toUpperCase()
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+    `<rect width="64" height="64" fill="${escXml(client.colors.background)}"/>` +
+    `<text x="32" y="44" text-anchor="middle" font-family="Syne,sans-serif" ` +
+    `font-size="32" font-weight="700" fill="${escXml(client.colors.accent)}">${escXml(litera)}</text>` +
+    `</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+const faviconAwaryjny = client.favicon ? '' : buildFallbackFavicon(client)
+---
+
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    {client.demo && <meta name="robots" content="noindex, nofollow" />}
+    {
+      client.favicon ? (
+        <link rel="icon" href={`/images/${clientId}/${client.favicon}`} />
+      ) : (
+        <link rel="icon" href={faviconAwaryjny} />
+      )
+    }
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style is:inline set:html={cssVariables(client)}></style>
+    <style is:inline>
+      :root {
+        --at-ink: var(--color-background);
+        --at-paper: var(--color-text);
+        --at-signal: var(--color-primary);
+        --at-mute: color-mix(in srgb, var(--color-text) 48%, var(--color-background));
+        --at-line: color-mix(in srgb, var(--color-text) 12%, transparent);
+        --at-dim: color-mix(in srgb, var(--color-text) 6%, transparent);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html.lenis,
+      html.lenis body {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+
+      html {
+        background: var(--at-ink);
+      }
+      body {
+        margin: 0;
+        background: var(--at-ink);
+        color: var(--at-paper);
+        font-family: var(--font-body);
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-headings);
+        margin: 0;
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+        font-weight: 700;
+      }
+      p {
+        margin: 0;
+        color: var(--at-mute);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+      }
+
+      .at-srodek {
+        width: min(92%, 78rem);
+        margin-inline: auto;
+      }
+
+      .at-header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 80;
+        padding: 1.25rem 0;
+        mix-blend-mode: difference;
+        color: #fff;
+        pointer-events: none;
+      }
+      .at-header .at-srodek {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        pointer-events: auto;
+      }
+      .at-logo {
+        font-family: var(--font-headings);
+        font-weight: 700;
+        font-size: 1.15rem;
+        letter-spacing: -0.03em;
+      }
+      .at-nav {
+        display: none;
+        gap: 1.75rem;
+        align-items: center;
+      }
+      @media (min-width: 64rem) {
+        .at-nav {
+          display: flex;
+        }
+      }
+      .at-nav a {
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.72;
+        transition: opacity 0.25s ease;
+      }
+      .at-nav a:hover {
+        opacity: 1;
+      }
+      .at-nav-cta {
+        opacity: 1 !important;
+        border-bottom: 1px solid currentColor;
+        padding-bottom: 0.1rem;
+      }
+      .at-burger {
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      .at-burger span {
+        display: block;
+        width: 1.35rem;
+        height: 1px;
+        background: currentColor;
+        position: relative;
+      }
+      .at-burger span::before,
+      .at-burger span::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        height: 1px;
+        background: currentColor;
+      }
+      .at-burger span::before {
+        top: -6px;
+      }
+      .at-burger span::after {
+        top: 6px;
+      }
+      @media (min-width: 64rem) {
+        .at-burger {
+          display: none;
+        }
+      }
+
+      .at-drawer {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: var(--at-ink);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 2rem;
+        transform: translateY(-100%);
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .at-drawer.open {
+        transform: translateY(0);
+      }
+      .at-drawer a {
+        font-family: var(--font-headings);
+        font-size: clamp(2.5rem, 10vw, 4.5rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+        border-top: 1px solid var(--at-line);
+        padding: 0.85rem 0;
+      }
+      .at-drawer-close {
+        position: absolute;
+        top: 1.25rem;
+        right: 1.25rem;
+        border: 0;
+        background: transparent;
+        color: var(--at-paper);
+        font-size: 0.75rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .at-footer {
+        border-top: 1px solid var(--at-line);
+        padding: 4rem 0 2.5rem;
+      }
+      .at-footer-grid {
+        display: grid;
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
+      @media (min-width: 48rem) {
+        .at-footer-grid {
+          grid-template-columns: 1.4fr 1fr 1fr;
+        }
+      }
+      .at-footer strong {
+        display: block;
+        font-family: var(--font-headings);
+        font-size: 1.35rem;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.85rem;
+      }
+      .at-footer a,
+      .at-footer p {
+        display: block;
+        margin-top: 0.45rem;
+        color: var(--at-mute);
+        font-size: 0.95rem;
+      }
+      .at-footer a:hover {
+        color: var(--at-paper);
+      }
+      .at-footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--at-line);
+        font-size: 0.8rem;
+        color: var(--at-mute);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .at-przycisk {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 1rem 1.5rem;
+        border: 1px solid var(--at-paper);
+        background: var(--at-paper);
+        color: var(--at-ink);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition:
+          background 0.25s ease,
+          color 0.25s ease,
+          border-color 0.25s ease;
+      }
+      .at-przycisk:hover {
+        background: transparent;
+        color: var(--at-paper);
+      }
+      .at-przycisk-ghost {
+        background: transparent;
+        color: var(--at-paper);
+      }
+      .at-przycisk-ghost:hover {
+        background: var(--at-paper);
+        color: var(--at-ink);
+      }
+
+      /* Kolorowy dym — 6 plam zawsze w kadrze, równomierny rozkład */
+      .at-smoke {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        mix-blend-mode: screen;
+      }
+      .at-smoke-track {
+        position: absolute;
+        inset: 0;
+        will-change: transform;
+      }
+      .at-smoke-blob {
+        position: absolute;
+        width: min(58vw, 34rem);
+        height: min(58vw, 34rem);
+        border-radius: 50%;
+        filter: blur(72px) saturate(1.4);
+        opacity: 0.7;
+        will-change: transform, opacity;
+        margin: 0;
+        transform: translate(-50%, -50%);
+        --c: #ff2878;
+        background: radial-gradient(
+          circle,
+          var(--c) 0%,
+          color-mix(in srgb, var(--c) 45%, transparent) 48%,
+          transparent 72%
+        );
+      }
+      /* pozycje w kadrze — kolory ustawia JS */
+      .at-smoke-track:nth-child(1) .at-smoke-blob {
+        left: 18%;
+        top: 22%;
+        --c: #ff2878;
+      }
+      .at-smoke-track:nth-child(2) .at-smoke-blob {
+        left: 78%;
+        top: 18%;
+        --c: #1ea0ff;
+      }
+      .at-smoke-track:nth-child(3) .at-smoke-blob {
+        left: 50%;
+        top: 42%;
+        width: min(68vw, 40rem);
+        height: min(68vw, 40rem);
+        --c: #8c32ff;
+      }
+      .at-smoke-track:nth-child(4) .at-smoke-blob {
+        left: 22%;
+        top: 72%;
+        --c: #ff6e1e;
+      }
+      .at-smoke-track:nth-child(5) .at-smoke-blob {
+        left: 72%;
+        top: 68%;
+        --c: #28e6be;
+      }
+      .at-smoke-track:nth-child(6) .at-smoke-blob {
+        left: 48%;
+        top: 88%;
+        --c: #ff28dc;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .at-smoke {
+          display: none;
+        }
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+      }
+      .at-footer {
+        position: relative;
+        z-index: 1;
+        background: color-mix(in srgb, var(--at-ink) 88%, transparent);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html.lenis {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body data-atelier>
+    <div class="at-smoke" id="at-smoke" aria-hidden="true">
+      <div class="at-smoke-track"><div class="at-smoke-blob"></div></div>
+      <div class="at-smoke-track"><div class="at-smoke-blob"></div></div>
+      <div class="at-smoke-track"><div class="at-smoke-blob"></div></div>
+      <div class="at-smoke-track"><div class="at-smoke-blob"></div></div>
+      <div class="at-smoke-track"><div class="at-smoke-blob"></div></div>
+      <div class="at-smoke-track"><div class="at-smoke-blob"></div></div>
+    </div>
+
+    <header class="at-header">
+      <div class="at-srodek">
+        <a class="at-logo" href="/">{client.name}</a>
+        <nav class="at-nav" aria-label="Główne">
+          {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+          <a class="at-nav-cta" href="/kontakt/">Porozmawiajmy</a>
+        </nav>
+        <button class="at-burger" id="at-burger" type="button" aria-label="Otwórz menu">
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="at-drawer" id="at-drawer" hidden>
+      <button class="at-drawer-close" id="at-drawer-close" type="button">Zamknij</button>
+      {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+      <a href="/kontakt/">Porozmawiajmy</a>
+    </div>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="at-footer">
+      <div class="at-srodek">
+        <div class="at-footer-grid">
+          <div>
+            <strong>{client.name}</strong>
+            <p>{client.subtitle}</p>
+          </div>
+          <div>
+            <strong>Kontakt</strong>
+            <a href={`tel:${telefonBezSpacji}`}>{client.phone}</a>
+            <a href={`mailto:${client.email}`}>{client.email}</a>
+            <p>{client.address}</p>
+          </div>
+          <div>
+            <strong>Menu</strong>
+            {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+          </div>
+        </div>
+        <div class="at-footer-bottom">
+          <span>© {new Date().getFullYear()} {client.name}</span>
+          {client.demo && <span>Demo</span>}
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import Lenis from 'lenis'
+      import gsap from 'gsap'
+      import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+      gsap.registerPlugin(ScrollTrigger)
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      let lenis = null
+      let smokeApi = null
+
+      if (!reduce) {
+        lenis = new Lenis({
+          duration: 1.15,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+        })
+        lenis.on('scroll', ScrollTrigger.update)
+        gsap.ticker.add((time) => {
+          lenis.raf(time * 1000)
+        })
+        gsap.ticker.lagSmoothing(0)
+        document.documentElement.classList.add('lenis', 'lenis-smooth')
+        smokeApi = startSmoke()
+      }
+
+      const drawer = document.getElementById('at-drawer')
+      const burger = document.getElementById('at-burger')
+      const closeBtn = document.getElementById('at-drawer-close')
+
+      function openDrawer() {
+        drawer.hidden = false
+        requestAnimationFrame(() => drawer.classList.add('open'))
+        document.body.style.overflow = 'hidden'
+        lenis?.stop()
+      }
+      function closeDrawer() {
+        drawer.classList.remove('open')
+        document.body.style.overflow = ''
+        lenis?.start()
+        setTimeout(() => {
+          if (!drawer.classList.contains('open')) drawer.hidden = true
+        }, 550)
+      }
+      burger?.addEventListener('click', openDrawer)
+      closeBtn?.addEventListener('click', closeDrawer)
+      drawer
+        ?.querySelectorAll('a')
+        .forEach((a) => a.addEventListener('click', closeDrawer))
+
+      window.addEventListener('atelier:ready', () => {
+        ScrollTrigger.refresh()
+      })
+
+      /** Kolorowy dym: ruch w granicach kadru — zawsze kilka plam na ekranie. */
+      function startSmoke() {
+        const root = document.getElementById('at-smoke')
+        if (!root) return null
+        const tracks = [...root.querySelectorAll('.at-smoke-track')]
+        const blobs = [...root.querySelectorAll('.at-smoke-blob')]
+        if (!tracks.length) return null
+
+        const palette = [
+          '#ff2878',
+          '#ff6e1e',
+          '#ffd21e',
+          '#28e6be',
+          '#1ea0ff',
+          '#8c32ff',
+          '#ff28dc',
+          '#ff4040',
+        ]
+
+        blobs.forEach((blob, i) => {
+          const sign = i % 2 === 0 ? 1 : -1
+          const ampX = 55 + i * 10
+          const ampY = 45 + i * 8
+
+          // każdy dymek startuje z innego miejsca w palecie i krąży po barwach
+          const cycle = [
+            ...palette.slice(i % palette.length),
+            ...palette.slice(0, i % palette.length),
+          ]
+
+          gsap.to(blob, {
+            keyframes: cycle.map((c) => ({ '--c': c })),
+            duration: 14 + i * 1.2,
+            ease: 'none',
+            repeat: -1,
+          })
+
+          gsap.fromTo(
+            blob,
+            { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1, rotation: 0 },
+            {
+              keyframes: [
+                {
+                  xPercent: -50,
+                  yPercent: -50,
+                  x: sign * ampX,
+                  y: -sign * ampY * 0.7,
+                  scale: 1.12,
+                  rotation: sign * 10,
+                },
+                {
+                  xPercent: -50,
+                  yPercent: -50,
+                  x: -sign * ampX * 0.8,
+                  y: sign * ampY,
+                  scale: 0.95,
+                  rotation: -sign * 8,
+                },
+                {
+                  xPercent: -50,
+                  yPercent: -50,
+                  x: sign * ampX * 0.35,
+                  y: sign * ampY * 0.4,
+                  scale: 1.18,
+                  rotation: sign * 6,
+                },
+                { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1, rotation: 0 },
+              ],
+              duration: 6 + i * 0.6,
+              ease: 'sine.inOut',
+              repeat: -1,
+              yoyo: true,
+              delay: i * 0.25,
+            },
+          )
+
+          gsap.to(blob, {
+            opacity: 0.55,
+            duration: 3.2 + i * 0.35,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1,
+            delay: i * 0.2,
+          })
+        })
+
+        let smoothP = 0
+        let smoothV = 0
+
+        // różne fazy — przy scrollu plamy krążą, nie wszystkie w jedną stronę
+        const applyScroll = (progress, velocity = 0) => {
+          smoothP += (progress - smoothP) * 0.14
+          smoothV += (velocity - smoothV) * 0.12
+          const boost = Math.min(0.6, Math.abs(smoothV) * 0.025)
+
+          tracks.forEach((track, i) => {
+            const phase = (i / tracks.length) * Math.PI * 2
+            const x = Math.sin(smoothP * Math.PI * 2 + phase) * (8 + boost * 4)
+            const y = Math.cos(smoothP * Math.PI * 2 + phase * 0.8) * (7 + boost * 3)
+            track.style.transform = `translate3d(${x}vw, ${y}vh, 0)`
+          })
+        }
+
+        if (lenis) {
+          lenis.on('scroll', ({ progress, velocity }) => applyScroll(progress, velocity))
+          applyScroll(lenis.progress || 0, 0)
+        } else {
+          let lastY = window.scrollY
+          const onScroll = () => {
+            const max = Math.max(
+              1,
+              document.documentElement.scrollHeight - window.innerHeight,
+            )
+            const y = window.scrollY
+            applyScroll(y / max, y - lastY)
+            lastY = y
+          }
+          window.addEventListener('scroll', onScroll, { passive: true })
+          onScroll()
+        }
+
+        return { stop() {} }
+      }
+
+      window.__atelier = { gsap, ScrollTrigger, lenis, reduce, smoke: smokeApi }
+      window.dispatchEvent(new Event('atelier:boot'))
+    </script>
+  </body>
+</html>

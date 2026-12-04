@@ -1,0 +1,34 @@
+---
+import { client } from '../lib/active.js'
+const telefon = client.phone.replace(/\s/g, '')
+const maGodziny = Object.keys(client.hours).length > 0
+---
+
+<section>
+  <div class="srodek">
+    <div class="kontakt-panel">
+      <h2>Kontakt</h2>
+      <div class="kontakt-siatka">
+        <div class="kontakt-dane">
+          <p class="duzy-telefon">
+            <a href={`tel:${telefon}`}>{client.phone}</a>
+          </p>
+          <p>{client.address}</p>
+          <a class="przycisk" href="/kontakt/"> Napisz wiadomość </a>
+        </div>
+        {
+          maGodziny && (
+            <ul class="kontakt-godziny">
+              {Object.entries(client.hours).map(([dzien, zakres]) => (
+                <li>
+                  <span>{dzien}</span>
+                  <span>{zakres}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>

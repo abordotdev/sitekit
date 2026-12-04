@@ -1,0 +1,749 @@
+---
+import { client, clientId } from '../../lib/active.js'
+import { buildMenu } from '../../lib/menu.js'
+import { cssVariables } from '../../lib/theme.js'
+
+const { title } = Astro.props
+const menu = buildMenu(client)
+const telefonBezSpacji = client.phone.replace(/\s/g, '')
+const pageTitle = `${title} — ${client.name}`
+const pageDescription = client.pageDescription || client.subtitle || client.tagline
+
+function escXml(wartosc) {
+  return String(wartosc)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+function buildFallbackFavicon(client) {
+  const litera = (client.name.trim().charAt(0) || '?').toUpperCase()
+  const pierwszyKroj = client.fonts.headings
+    .split(',')[0]
+    .trim()
+    .replace(/^["']|["']$/g, '')
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0%" stop-color="#7C3AED"/><stop offset="48%" stop-color="#A855F7"/>` +
+    `<stop offset="100%" stop-color="#FB7185"/></linearGradient></defs>` +
+    `<rect width="64" height="64" rx="18" fill="url(#g)"/>` +
+    `<text x="32" y="44" text-anchor="middle" font-family="${escXml(pierwszyKroj)}" ` +
+    `font-size="32" font-weight="700" fill="#fff">${escXml(litera)}</text>` +
+    `</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+const faviconAwaryjny = client.favicon ? '' : buildFallbackFavicon(client)
+---
+
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    {client.demo && <meta name="robots" content="noindex, nofollow" />}
+    {
+      client.favicon ? (
+        <link rel="icon" href={`/images/${clientId}/${client.favicon}`} />
+      ) : (
+        <link rel="icon" href={faviconAwaryjny} />
+      )
+    }
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style is:inline set:html={cssVariables(client)}></style>
+    <style is:inline>
+      :root {
+        --sl-background: var(--color-background);
+        --sl-tlo: var(--sl-background);
+        --sl-text: var(--color-text);
+        --sl-roz: var(--color-primary);
+        --sl-indygo: var(--color-accent);
+        --sl-czarny: #111111;
+        --sl-bialy: #ffffff;
+        --sl-szary: color-mix(in srgb, var(--color-text) 58%, var(--color-background));
+        --sl-panel: var(--sl-bialy);
+        --sl-kreska: color-mix(in srgb, var(--color-text) 10%, transparent);
+        --sl-promien: 1.35rem;
+        --sl-promien-maly: 0.9rem;
+        --sl-cien: 0 0.6rem 1.6rem color-mix(in srgb, #111 8%, transparent);
+        --sl-app-h: 3.5rem;
+        --sl-gradient: linear-gradient(
+          135deg,
+          var(--sl-roz) 0%,
+          color-mix(in srgb, var(--sl-roz) 50%, var(--sl-indygo)) 52%,
+          var(--sl-indygo) 100%
+        );
+        --sl-gradient-brand: linear-gradient(
+          135deg,
+          #7c3aed 0%,
+          #a855f7 48%,
+          #fb7185 100%
+        );
+        --sl-gradient-miekki: linear-gradient(
+          145deg,
+          color-mix(in srgb, var(--sl-roz) 75%, #fff),
+          color-mix(in srgb, var(--sl-indygo) 80%, #fff)
+        );
+        --sl-gradient-background: linear-gradient(
+          165deg,
+          #fdfbff 0%,
+          var(--sl-tlo) 38%,
+          color-mix(in srgb, var(--sl-indygo) 12%, var(--sl-tlo)) 100%
+        );
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(
+            ellipse 90% 55% at 100% -5%,
+            color-mix(in srgb, var(--sl-indygo) 24%, transparent),
+            transparent 58%
+          ),
+          radial-gradient(
+            ellipse 65% 45% at 0% 22%,
+            color-mix(in srgb, var(--sl-roz) 16%, transparent),
+            transparent 52%
+          ),
+          radial-gradient(
+            ellipse 55% 40% at 50% 100%,
+            color-mix(in srgb, var(--sl-indygo) 14%, transparent),
+            transparent 55%
+          ),
+          var(--sl-gradient-tlo);
+        color: var(--sl-tekst);
+        font-family: var(--font-body);
+        font-size: 1.05rem;
+        line-height: 1.55;
+        overflow-x: hidden;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-headings);
+        margin: 0 0 0.75rem;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        font-weight: 700;
+        color: var(--sl-czarny);
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.2rem);
+      }
+      h2 {
+        font-size: clamp(1.65rem, 3.5vw, 2.4rem);
+      }
+      h3 {
+        font-size: clamp(1.15rem, 2vw, 1.4rem);
+      }
+      p {
+        margin: 0 0 1rem;
+        max-width: 58ch;
+        color: var(--sl-szary);
+      }
+      a {
+        color: var(--sl-indygo);
+        text-decoration: none;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .sl-srodek {
+        width: min(94%, 70rem);
+        margin: 0 auto;
+      }
+
+      /* ===== APP BAR — sticky, pokazuje się przy scrollu w górę ===== */
+      .sl-appbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        height: var(--sl-app-h);
+        background: color-mix(in srgb, var(--sl-bialy) 94%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 2px solid var(--sl-kreska);
+        transform: translateY(0);
+        transition: transform 0.28s ease;
+      }
+      .sl-appbar.sl-appbar--ukryty {
+        transform: translateY(-110%);
+      }
+      .sl-appbar-inner {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .sl-logo {
+        font-family: var(--font-headings);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--sl-czarny);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .sl-logo-pill {
+        width: 1.85rem;
+        height: 1.85rem;
+        border-radius: 0.55rem;
+        background: var(--sl-gradient-brand);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        box-shadow: 0.2rem 0.2rem 0 var(--sl-czarny);
+      }
+      .sl-app-ikony {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .sl-app-ikona {
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 50%;
+        border: 2px solid var(--sl-kreska);
+        background: var(--sl-tlo);
+        color: var(--sl-czarny);
+        display: grid;
+        place-items: center;
+        font-size: 0.95rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition:
+          border-color 0.15s ease,
+          transform 0.15s ease;
+      }
+      .sl-app-ikona:hover {
+        border-color: var(--sl-roz);
+        transform: translateY(-0.1rem);
+      }
+      .sl-app-ikona--cta {
+        background: var(--sl-gradient-brand);
+        border-color: var(--sl-czarny);
+        color: #fff;
+        width: auto;
+        padding-inline: 0.9rem;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.8rem;
+        box-shadow: 0.15rem 0.15rem 0 var(--sl-czarny);
+      }
+      .sl-nav-desktop {
+        display: none;
+        gap: 1.25rem;
+        align-items: center;
+      }
+      @media (min-width: 56rem) {
+        .sl-nav-desktop {
+          display: flex;
+        }
+        .sl-app-ikona--menu {
+          display: none;
+        }
+      }
+      .sl-nav-desktop a {
+        color: var(--sl-czarny);
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .sl-nav-desktop a:hover {
+        color: var(--sl-roz);
+      }
+
+      .sl-sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: color-mix(in srgb, #111 35%, transparent);
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.25s ease,
+          visibility 0.25s ease;
+      }
+      .sl-sheet.active {
+        opacity: 1;
+        visibility: visible;
+      }
+      .sl-sheet-panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(100%, 20rem);
+        background: var(--sl-bialy);
+        border-left: 3px solid var(--sl-czarny);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        transform: translateX(100%);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sl-sheet.active .sl-sheet-panel {
+        transform: translateX(0);
+      }
+      .sl-sheet-panel a {
+        font-family: var(--font-headings);
+        font-size: 1.35rem;
+        color: var(--sl-czarny);
+        font-weight: 700;
+      }
+      .sl-sheet-zamknij {
+        align-self: flex-end;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        border: 2px solid var(--sl-czarny);
+        background: var(--sl-tlo);
+        font-size: 1.25rem;
+        cursor: pointer;
+      }
+
+      /* ===== PRZYCISKI ===== */
+      .sl-przycisk {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.85rem 1.5rem;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.95rem;
+        font-family: inherit;
+        background: var(--sl-gradient-brand);
+        color: #fff;
+        border: 2.5px solid var(--sl-czarny);
+        box-shadow: 0.2rem 0.2rem 0 var(--sl-czarny);
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      .sl-przycisk:hover {
+        transform: translate(-0.1rem, -0.1rem);
+        box-shadow: 0.3rem 0.3rem 0 var(--sl-czarny);
+      }
+      .sl-przycisk:active {
+        transform: translate(0.05rem, 0.05rem);
+        box-shadow: 0.1rem 0.1rem 0 var(--sl-czarny);
+      }
+      .sl-przycisk-obrys {
+        background: var(--sl-bialy);
+        color: var(--sl-czarny);
+      }
+      .sl-przycisk-obrys:hover {
+        background: var(--sl-tlo);
+      }
+
+      .sl-pod-badge {
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        border: 2.5px solid var(--sl-czarny);
+        background: var(--sl-gradient-brand);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 800;
+      }
+
+      /* ===== FOOTER ===== */
+      .sl-footer {
+        margin-top: 3rem;
+        padding-block: 2.5rem 1.75rem;
+        background: var(--sl-bialy);
+        border-top: 3px solid var(--sl-czarny);
+      }
+      .sl-footer-grid {
+        display: grid;
+        gap: 2rem;
+        margin-bottom: 2rem;
+      }
+      @media (min-width: 48rem) {
+        .sl-footer-grid {
+          grid-template-columns: 2fr 1fr 1fr;
+        }
+      }
+      .sl-footer strong {
+        color: var(--sl-czarny);
+        font-family: var(--font-headings);
+        font-size: 1.2rem;
+        display: block;
+        margin-bottom: 0.65rem;
+      }
+      .sl-footer a {
+        color: var(--sl-szary);
+        display: block;
+        margin-top: 0.4rem;
+        font-weight: 600;
+      }
+      .sl-footer a:hover {
+        color: var(--sl-roz);
+      }
+      .sl-footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-top: 1.25rem;
+        border-top: 2px solid var(--sl-kreska);
+        font-size: 0.85rem;
+        color: var(--sl-szary);
+      }
+
+      /* ===== MODAL ===== */
+      .sl-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: color-mix(in srgb, #111 55%, transparent);
+        display: grid;
+        place-items: center;
+        padding: 1.25rem;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.25s ease,
+          visibility 0.25s ease;
+      }
+      .sl-modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+      .sl-modal {
+        width: min(100%, 30rem);
+        background: var(--sl-bialy);
+        border: 3px solid var(--sl-czarny);
+        border-radius: var(--sl-promien);
+        padding: 1.75rem;
+        box-shadow: 0.35rem 0.35rem 0 var(--sl-roz);
+        transform: translateY(1rem) scale(0.97);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sl-modal-overlay.active .sl-modal {
+        transform: translateY(0) scale(1);
+      }
+      .sl-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+      }
+      .sl-modal h2 {
+        font-size: 1.5rem;
+        margin: 0;
+      }
+      .sl-modal-zamknij {
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 50%;
+        border: 2px solid var(--sl-czarny);
+        background: var(--sl-tlo);
+        font-size: 1.35rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .sl-formularz {
+        display: grid;
+        gap: 0.9rem;
+      }
+      .sl-formularz label {
+        display: grid;
+        gap: 0.3rem;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--sl-czarny);
+      }
+      .sl-formularz input,
+      .sl-formularz textarea {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border-radius: var(--sl-promien-maly);
+        border: 2.5px solid var(--sl-czarny);
+        background: var(--sl-tlo);
+        color: var(--sl-tekst);
+        font-family: inherit;
+        font-size: 1rem;
+      }
+      .sl-formularz input:focus,
+      .sl-formularz textarea:focus {
+        outline: 3px solid color-mix(in srgb, var(--sl-roz) 45%, transparent);
+        outline-offset: 1px;
+      }
+      .sl-formularz button {
+        justify-self: start;
+        margin-top: 0.35rem;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .sl-reveal {
+          opacity: 0;
+          transform: translateY(1rem);
+          transition:
+            opacity 0.5s ease,
+            transform 0.5s ease;
+        }
+        .sl-reveal.visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="sl-appbar">
+      <div class="sl-srodek sl-appbar-inner">
+        <a class="sl-logo" href="/"
+          ><span class="sl-logo-pill" aria-hidden="true">SL</span>{client.name}</a
+        >
+        <nav class="sl-nav-desktop" aria-label="Główne">
+          {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+        </nav>
+        <div class="sl-app-ikony">
+          <button
+            class="sl-app-ikona"
+            type="button"
+            data-sl-modal-open
+            aria-label="Nowa wiadomość"
+            title="Napisz">✉</button
+          >
+          <a class="sl-app-ikona" href={`tel:${telefonBezSpacji}`} aria-label="Zadzwoń"
+            >☎</a
+          >
+          <button class="sl-app-ikona sl-app-ikona--cta" type="button" data-sl-modal-open
+            >Brief</button
+          >
+          <button
+            class="sl-app-ikona sl-app-ikona--menu"
+            id="sl-menu-btn"
+            type="button"
+            aria-label="Menu">☰</button
+          >
+        </div>
+      </div>
+    </header>
+
+    <div class="sl-sheet" id="sl-sheet">
+      <div class="sl-sheet-panel">
+        <button
+          class="sl-sheet-zamknij"
+          id="sl-sheet-close"
+          type="button"
+          aria-label="Zamknij">×</button
+        >
+        {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+        <button class="sl-przycisk" type="button" data-sl-modal-open
+          >Zapytaj o content</button
+        >
+      </div>
+    </div>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="sl-footer">
+      <div class="sl-srodek">
+        <div class="sl-footer-grid">
+          <div>
+            <strong>{client.name}</strong>
+            <p>{client.about}</p>
+          </div>
+          <div>
+            <strong>Kontakt</strong>
+            <a href={`tel:${telefonBezSpacji}`}>{client.phone}</a>
+            <a href={`mailto:${client.email}`}>{client.email}</a>
+            <p>{client.address}</p>
+          </div>
+          <div>
+            <strong>Menu</strong>
+            {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+          </div>
+        </div>
+        <div class="sl-footer-bottom">
+          <span>© {new Date().getFullYear()} {client.name}</span>
+          {client.demo && <span>Strona demonstracyjna.</span>}
+        </div>
+      </div>
+    </footer>
+
+    <div class="sl-modal-overlay" id="sl-modal-overlay">
+      <div
+        class="sl-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sl-modal-tytul"
+      >
+        <div class="sl-modal-header">
+          <h2 id="sl-modal-tytul">Zapytaj o content</h2>
+          <button class="sl-modal-zamknij" data-sl-modal-close aria-label="Zamknij"
+            >×</button
+          >
+        </div>
+        <form
+          class="sl-formularz"
+          action="https://api.web3forms.com/submit"
+          method="POST"
+        >
+          <input type="hidden" name="access_key" value={client.formKey} />
+          <input
+            type="hidden"
+            name="subject"
+            value={`Wiadomość ze strony ${client.name}`}
+          />
+          {
+            client.siteUrl && (
+              <input
+                type="hidden"
+                name="redirect"
+                value={`${client.siteUrl}/dziekujemy/`}
+              />
+            )
+          }
+          <input
+            type="checkbox"
+            name="botcheck"
+            style="display:none"
+            tabindex="-1"
+            autocomplete="off"
+          />
+          <label>
+            Imię i nazwisko
+            <input type="text" name="name" required />
+          </label>
+          <label>
+            Adres e-mail
+            <input type="email" name="email" required />
+          </label>
+          <label>
+            Czego potrzebujesz?
+            <textarea name="message" rows="4" required></textarea>
+          </label>
+          <button type="submit" class="sl-przycisk">Wyślij</button>
+        </form>
+      </div>
+    </div>
+
+    <script is:inline>
+      ;(function () {
+        const sheet = document.getElementById('sl-sheet')
+        const menuBtn = document.getElementById('sl-menu-btn')
+        const sheetClose = document.getElementById('sl-sheet-close')
+        const modalOverlay = document.getElementById('sl-modal-overlay')
+        const openBtns = document.querySelectorAll('[data-sl-modal-open]')
+        const closeBtns = document.querySelectorAll('[data-sl-modal-close]')
+
+        function openSheet() {
+          sheet.classList.add('active')
+          document.body.style.overflow = 'hidden'
+        }
+        function closeSheet() {
+          sheet.classList.remove('active')
+          if (!modalOverlay.classList.contains('active')) {
+            document.body.style.overflow = ''
+          }
+        }
+        menuBtn.addEventListener('click', openSheet)
+        sheetClose.addEventListener('click', closeSheet)
+        sheet.addEventListener('click', (e) => {
+          if (e.target === sheet) closeSheet()
+        })
+        sheet.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', closeSheet)
+        })
+
+        function openModal() {
+          closeSheet()
+          modalOverlay.classList.add('active')
+          document.body.style.overflow = 'hidden'
+        }
+        function closeModal() {
+          modalOverlay.classList.remove('active')
+          document.body.style.overflow = ''
+        }
+        openBtns.forEach((b) => b.addEventListener('click', openModal))
+        closeBtns.forEach((b) => b.addEventListener('click', closeModal))
+        modalOverlay.addEventListener('click', (e) => {
+          if (e.target === modalOverlay) closeModal()
+        })
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal()
+            closeSheet()
+          }
+        })
+
+        const reveals = document.querySelectorAll('.sl-reveal')
+        if (reveals.length && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('visible')
+                  observer.unobserve(entry.target)
+                }
+              })
+            },
+            { threshold: 0.1, rootMargin: '0px 0px -30px 0px' },
+          )
+          reveals.forEach((el) => observer.observe(el))
+        } else {
+          reveals.forEach((el) => el.classList.add('visible'))
+        }
+
+        const appbar = document.querySelector('.sl-appbar')
+        if (appbar) {
+          let lastY = window.scrollY
+          let ticking = false
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (ticking) return
+              ticking = true
+              window.requestAnimationFrame(() => {
+                const y = window.scrollY
+                if (y < 24) {
+                  appbar.classList.remove('sl-appbar--ukryty')
+                } else if (y > lastY + 4) {
+                  appbar.classList.add('sl-appbar--ukryty')
+                } else if (y < lastY - 4) {
+                  appbar.classList.remove('sl-appbar--ukryty')
+                }
+                lastY = y
+                ticking = false
+              })
+            },
+            { passive: true },
+          )
+        }
+      })()
+    </script>
+  </body>
+</html>

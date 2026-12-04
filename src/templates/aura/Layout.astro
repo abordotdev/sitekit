@@ -1,0 +1,479 @@
+---
+import { client, clientId } from '../../lib/active.js'
+import { buildMenu } from '../../lib/menu.js'
+import { cssVariables } from '../../lib/theme.js'
+
+const { title } = Astro.props
+const menu = buildMenu(client)
+const telefonBezSpacji = client.phone.replace(/\s/g, '')
+const pageTitle = `${title} — ${client.name}`
+const pageDescription = client.pageDescription || client.subtitle || client.tagline
+
+function escXml(wartosc) {
+  return String(wartosc)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+function buildFallbackFavicon(client) {
+  const litera = (client.name.trim().charAt(0) || '?').toUpperCase()
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+    `<rect width="64" height="64" fill="${escXml(client.colors.background)}"/>` +
+    `<text x="32" y="44" text-anchor="middle" font-family="Syne,sans-serif" ` +
+    `font-size="32" font-weight="700" fill="${escXml(client.colors.primary)}">${escXml(litera)}</text>` +
+    `</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+const faviconAwaryjny = client.favicon ? '' : buildFallbackFavicon(client)
+---
+
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    {client.demo && <meta name="robots" content="noindex, nofollow" />}
+    {
+      client.favicon ? (
+        <link rel="icon" href={`/images/${clientId}/${client.favicon}`} />
+      ) : (
+        <link rel="icon" href={faviconAwaryjny} />
+      )
+    }
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style is:inline set:html={cssVariables(client)}></style>
+    <style is:inline>
+      :root {
+        --au-ink: var(--color-background);
+        --au-paper: var(--color-text);
+        --au-blue: var(--color-primary);
+        --au-mute: color-mix(in srgb, var(--color-text) 50%, transparent);
+        --au-line: color-mix(in srgb, var(--color-text) 12%, transparent);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        background: #050508;
+      }
+      body {
+        margin: 0;
+        background: var(--au-ink);
+        color: var(--au-paper);
+        font-family: var(--font-body);
+        font-size: 1.05rem;
+        line-height: 1.55;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-headings);
+        margin: 0;
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+        font-weight: 700;
+      }
+      p {
+        margin: 0;
+        color: var(--au-mute);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .au-srodek {
+        width: min(92%, 76rem);
+        margin-inline: auto;
+      }
+      .au-header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 40;
+        padding: 1.25rem 0;
+        color: #fff;
+        pointer-events: none;
+        background: linear-gradient(
+          to bottom,
+          color-mix(in srgb, #050508 55%, transparent),
+          transparent
+        );
+      }
+      .au-header .au-srodek {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: auto;
+      }
+      .au-logo {
+        font-family: var(--font-headings);
+        font-weight: 700;
+        font-size: 1.15rem;
+        letter-spacing: -0.03em;
+        text-shadow: 0 0 18px color-mix(in srgb, var(--au-blue) 45%, transparent);
+        transition:
+          text-shadow 0.35s ease,
+          color 0.25s ease;
+      }
+      .au-logo:hover {
+        text-shadow:
+          0 0 12px color-mix(in srgb, var(--au-blue) 70%, transparent),
+          0 0 28px color-mix(in srgb, #38bdf8 40%, transparent);
+      }
+      .au-nav {
+        display: none;
+        gap: 1.65rem;
+        align-items: center;
+      }
+      @media (min-width: 64rem) {
+        .au-nav {
+          display: flex;
+        }
+      }
+      .au-nav a {
+        position: relative;
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.72;
+        padding: 0.35rem 0;
+        transition:
+          opacity 0.25s ease,
+          color 0.25s ease,
+          text-shadow 0.3s ease;
+      }
+      .au-nav a::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--au-blue),
+          #7dd3fc,
+          transparent
+        );
+        opacity: 0;
+        transform: scaleX(0.4);
+        transition:
+          opacity 0.3s ease,
+          transform 0.35s ease;
+        box-shadow: 0 0 10px color-mix(in srgb, var(--au-blue) 70%, transparent);
+      }
+      .au-nav a:hover,
+      .au-nav a[aria-current='page'] {
+        opacity: 1;
+        color: #fff;
+        text-shadow: 0 0 14px color-mix(in srgb, var(--au-blue) 55%, transparent);
+      }
+      .au-nav a:hover::after,
+      .au-nav a[aria-current='page']::after {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+      .au-przycisk {
+        display: inline-flex;
+        padding: 0.95rem 1.4rem;
+        border: 1px solid var(--au-paper);
+        background: var(--au-paper);
+        color: var(--au-ink);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .au-przycisk:hover {
+        background: transparent;
+        color: var(--au-paper);
+      }
+      .au-label {
+        display: block;
+        font-size: 0.72rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--au-blue);
+        margin-bottom: 1rem;
+        text-shadow: 0 0 16px color-mix(in srgb, var(--au-blue) 40%, transparent);
+      }
+      .au-footer {
+        position: relative;
+        z-index: 2;
+        border-top: 1px solid var(--au-line);
+        padding: 3.5rem 0 2rem;
+        background: color-mix(in srgb, var(--au-ink) 45%, transparent);
+      }
+      .au-footer-grid {
+        display: grid;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+      }
+      @media (min-width: 48rem) {
+        .au-footer-grid {
+          grid-template-columns: 1.4fr 1fr 1fr;
+        }
+      }
+      .au-footer strong {
+        display: block;
+        font-family: var(--font-headings);
+        margin-bottom: 0.75rem;
+      }
+      .au-footer a,
+      .au-footer p {
+        display: block;
+        margin-top: 0.4rem;
+        font-size: 0.95rem;
+      }
+      .au-footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--au-line);
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--au-mute);
+      }
+
+      /* Fluid na CAŁĄ stronę — za treścią; eventy forwardujemy z window */
+      .au-fluid-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: #050508;
+      }
+      .au-fluid-layer canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+        opacity: 0.72;
+      }
+      main,
+      .au-footer {
+        position: relative;
+        z-index: 1;
+      }
+      .au-header {
+        z-index: 40;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .au-fluid-layer {
+          display: none;
+        }
+        .au-glow-floor {
+          transform: none !important;
+        }
+      }
+
+      /* wspólne miękkie światło pod kadrami / kartami */
+      .au-glow-floor {
+        position: relative;
+        overflow: visible;
+        will-change: transform;
+      }
+      .au-glow-floor::before {
+        content: '';
+        position: absolute;
+        left: var(--glow-x, -4%);
+        right: var(--glow-x, -4%);
+        top: var(--glow-top, 92%);
+        height: var(--glow-h, 26%);
+        pointer-events: none;
+        z-index: -1;
+        background: radial-gradient(
+          ellipse 70% 55% at 50% 20%,
+          color-mix(in srgb, var(--au-blue) 70%, #fff) 0%,
+          color-mix(in srgb, var(--au-blue) 35%, transparent) 42%,
+          transparent 72%
+        );
+        filter: blur(14px);
+        opacity: 0.88;
+      }
+      .au-glow-floor--low {
+        --glow-top: 72%;
+        --glow-h: 28%;
+      }
+    </style>
+  </head>
+  <body data-aura>
+    <div class="au-fluid-layer" aria-hidden="true">
+      <canvas id="au-fluid"></canvas>
+    </div>
+
+    <header class="au-header">
+      <div class="au-srodek">
+        <a class="au-logo" href="/">{client.name}</a>
+        <nav class="au-nav">
+          {
+            menu.map((p) => (
+              <a
+                href={p.href}
+                aria-current={
+                  Astro.url.pathname === p.href ||
+                  (p.href !== '/' && Astro.url.pathname.startsWith(p.href))
+                    ? 'page'
+                    : undefined
+                }
+              >
+                {p.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="au-footer">
+      <div class="au-srodek">
+        <div class="au-footer-grid">
+          <div>
+            <strong>{client.name}</strong>
+            <p>{client.subtitle}</p>
+          </div>
+          <div>
+            <strong>Kontakt</strong>
+            <a href={`tel:${telefonBezSpacji}`}>{client.phone}</a>
+            <a href={`mailto:${client.email}`}>{client.email}</a>
+            <p>{client.address}</p>
+          </div>
+          <div>
+            <strong>Menu</strong>
+            {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+          </div>
+        </div>
+        <div class="au-footer-bottom">
+          <span>© {new Date().getFullYear()} {client.name}</span>
+          {client.demo && <span>Demo</span>}
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import WebGLFluid from 'webgl-fluid'
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const canvas = document.getElementById('au-fluid')
+      if (canvas && !reduce) {
+        // PavelDoGreat — ten sam typ atramentu w wodzie co advanced.team
+        // Uwaga perf: na bardzo dużych ekranach łagodzimy parametry (żeby nie muliło),
+        // ale zostawiamy "strong first view" przez IMMEDIATE + AUTO (wolne).
+        const area = window.innerWidth * window.innerHeight
+        // Większe monitory potrafią mocno zajechać GPU (fluid + bloom), więc mocniej obniżamy jakość.
+        const isBig = area > 2300000
+
+        const shared = {
+          TRIGGER: 'hover',
+          IMMEDIATE: false,
+          AUTO: false,
+          SHADING: true,
+          COLORFUL: true,
+          COLOR_UPDATE_SPEED: 5,
+          BACK_COLOR: { r: 5, g: 5, b: 8 },
+          TRANSPARENT: false,
+          BLOOM: true,
+          BLOOM_SOFT_KNEE: 0.7,
+          SUNRAYS: false,
+        }
+
+        const opts = isBig
+          ? {
+              ...shared,
+              SIM_RESOLUTION: 80,
+              DYE_RESOLUTION: 384,
+              DENSITY_DISSIPATION: 0.982,
+              VELOCITY_DISSIPATION: 0.22,
+              PRESSURE: 0.65,
+              PRESSURE_ITERATIONS: 14,
+              CURL: 8,
+              SPLAT_RADIUS: 0.14,
+              SPLAT_FORCE: 4200,
+              SPLAT_COUNT: 3,
+              BLOOM_ITERATIONS: 4,
+              BLOOM_RESOLUTION: 160,
+              BLOOM_INTENSITY: 0.3,
+              BLOOM_THRESHOLD: 0.64,
+            }
+          : {
+              ...shared,
+              SIM_RESOLUTION: 96,
+              DYE_RESOLUTION: 512,
+              DENSITY_DISSIPATION: 0.982,
+              VELOCITY_DISSIPATION: 0.24,
+              PRESSURE: 0.7,
+              PRESSURE_ITERATIONS: 16,
+              CURL: 10,
+              SPLAT_RADIUS: 0.15,
+              SPLAT_FORCE: 4500,
+              SPLAT_COUNT: 3,
+              BLOOM_ITERATIONS: 4,
+              BLOOM_RESOLUTION: 160,
+              BLOOM_INTENSITY: 0.32,
+              BLOOM_THRESHOLD: 0.64,
+            }
+
+        WebGLFluid(canvas, opts)
+
+        // canvas ma pointer-events:none — forward ruchu myszy z całego okna
+        let rect = canvas.getBoundingClientRect()
+        const updateRect = () => {
+          rect = canvas.getBoundingClientRect()
+        }
+        window.addEventListener('resize', updateRect, { passive: true })
+
+        // Perf: dispatch maks. 1x / frame (unikamy eventów na każde pointermove)
+        let pending = null
+        let raf = 0
+        const forward = (e) => {
+          if (!rect) updateRect()
+          const ox = e.clientX - rect.left
+          const oy = e.clientY - rect.top
+          if (ox < 0 || oy < 0 || ox > rect.width || oy > rect.height) return
+          pending = { ox, oy, x: e.clientX, y: e.clientY }
+          if (raf) return
+          raf = requestAnimationFrame(() => {
+            raf = 0
+            const { ox: lastOx, oy: lastOy, x, y } = pending || {}
+            pending = null
+            if (typeof lastOx !== 'number') return
+            const evt = new MouseEvent('mousemove', {
+              bubbles: false,
+              cancelable: true,
+              view: window,
+              clientX: x,
+              clientY: y,
+            })
+            Object.defineProperties(evt, {
+              offsetX: { get: () => lastOx },
+              offsetY: { get: () => lastOy },
+            })
+            canvas.dispatchEvent(evt)
+          })
+        }
+
+        // po 500ms lib dokłada swój listener — nasz też od tego momentu
+        setTimeout(() => {
+          window.addEventListener('pointermove', forward, { passive: true })
+        }, 520)
+      }
+    </script>
+  </body>
+</html>

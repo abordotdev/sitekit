@@ -1,0 +1,120 @@
+---
+import { client } from '../../lib/active.js'
+
+const maUslugi = client.services.length > 0
+---
+
+<style is:inline>
+  .wf-podstrona {
+    padding-block: 8rem 5rem;
+  }
+  .wf-podstrona-hero {
+    margin-bottom: 3.5rem;
+  }
+  .wf-podstrona-eyebrow {
+    display: block;
+    color: var(--wf-cyjan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .wf-podstrona h1 {
+    font-size: clamp(2.2rem, 5vw, 3.75rem);
+    max-width: min(100%, 18ch);
+    margin-bottom: 1rem;
+    line-height: 1.15;
+    padding-bottom: 0.12em;
+    overflow: visible;
+    background: linear-gradient(135deg, var(--wf-bialy) 0%, var(--wf-cyjan) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .wf-podstrona-lead {
+    font-size: 1.15rem;
+    max-width: 55ch;
+  }
+  .wf-cennik {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .wf-cennik-pozycja {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.75rem 2rem;
+    border-radius: var(--wf-promien);
+    background: color-mix(in srgb, var(--wf-bialy) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease,
+      transform 0.25s ease;
+  }
+  @media (min-width: 48rem) {
+    .wf-cennik-pozycja {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+  .wf-cennik-pozycja:hover {
+    transform: translateY(-0.2rem);
+    border-color: color-mix(in srgb, var(--wf-cyjan) 35%, transparent);
+    box-shadow: var(--wf-cien-glow);
+  }
+  .wf-cennik-pozycja h2 {
+    font-size: 1.35rem;
+    color: var(--wf-bialy);
+    margin: 0 0 0.5rem;
+  }
+  .wf-cennik-pozycja p {
+    margin: 0;
+  }
+  .wf-cennik-cena {
+    font-family: var(--font-headings);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--wf-cyjan);
+    white-space: nowrap;
+  }
+  .wf-podstrona-cta {
+    margin-top: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+</style>
+
+<section class="wf-podstrona">
+  <div class="wf-srodek">
+    <div class="wf-podstrona-hero wf-reveal">
+      <span class="wf-podstrona-eyebrow">Oferta</span>
+      <h1>Oferta i cennik</h1>
+      <p class="wf-podstrona-lead">
+        Transparentne widełki. Dokładną wycenę dostaniesz po krótkiej rozmowie o zakresie.
+      </p>
+    </div>
+
+    {
+      maUslugi && (
+        <div class="wf-cennik">
+          {client.services.map((u) => (
+            <article class="wf-cennik-pozycja wf-reveal">
+              <div>
+                <h2>{u.name}</h2>
+                <p>{u.description}</p>
+              </div>
+              <span class="wf-cennik-cena">{u.price}</span>
+            </article>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="wf-podstrona-cta wf-reveal">
+      <button class="wf-przycisk" data-wf-modal-open>Zapytaj o wycenę</button>
+      <a class="wf-przycisk wf-przycisk-obrys" href="/kontakt/">Napisz do nas</a>
+    </div>
+  </div>
+</section>

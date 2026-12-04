@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e8e9ec" />
+    <meta
+      name="description"
+      content="Tapin to tablica internetowa Twojego studia. Publikuj ogłoszenia, przygotowuj plakaty i zbieraj zapisy w jednym miejscu."
+    />
+    <title>Tapin — Tablica studia</title>
+    <link rel="stylesheet" href="./guide.css" />
+    <script src="./guide.js?v=20260912-brand2" type="module"></script>
+    <link rel="icon" href="./mark.svg?v=20260912-brand2" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #e8e9ec;
+        --ink: #424c5b;
+        --muted: #616c7c;
+        --blue: #526a80;
+        --aqua: #c5e2df;
+        --line: #d1d5dd;
+        --raised: 12px 14px 28px #bdc5cf, -12px -12px 28px #fff;
+        --inset: inset 5px 6px 10px #c0c8d2, inset -5px -5px 10px #fff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 32px;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          400 16px/1.6 'Segoe UI',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 7px;
+      }
+      .skip {
+        position: fixed;
+        top: -100px;
+        left: 20px;
+        padding: 12px 20px;
+        background: white;
+        z-index: 10;
+      }
+      .skip:focus {
+        top: 16px;
+      }
+      .shell {
+        width: min(1160px, calc(100% - 80px));
+        margin-inline: auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding-block: 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        box-shadow:
+          4px 5px 8px #bdc5cf,
+          -4px -4px 8px #fff;
+      }
+      .wordmark {
+        width: 96px;
+        height: 47px;
+        object-fit: contain;
+        margin-top: -15px;
+      }
+      header nav {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      header nav > a:not(.button):hover,
+      footer a:hover {
+        text-decoration: underline;
+        text-underline-offset: 5px;
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 52px;
+        padding: 14px 26px;
+        border: 1px solid #ffffffb0;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #455e70;
+        background: var(--paper);
+        box-shadow:
+          5px 6px 10px #bec7d1,
+          -5px -5px 10px #fff;
+        transition: box-shadow 0.15s ease;
+      }
+      .button:hover {
+        box-shadow: var(--inset);
+      }
+      .button.primary {
+        background: linear-gradient(120deg, #bdd6e1, var(--aqua));
+        border-color: #e2f0f2;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.12fr 1fr;
+        align-items: center;
+        gap: 80px;
+        min-height: 720px;
+        padding-block: 64px 96px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 14px;
+        border: 1px solid #f7fafc;
+        border-radius: 999px;
+        font-size: 12px;
+        color: #476374;
+        box-shadow:
+          3px 4px 7px #c2cad3,
+          -3px -3px 7px #fff;
+      }
+      .pill::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #639693;
+      }
+      h1 {
+        margin: 28px 0;
+        font-size: clamp(48px, 5.4vw, 72px);
+        font-weight: 600;
+        letter-spacing: -0.065em;
+        line-height: 1.07;
+      }
+      .hero-copy > p {
+        max-width: 370px;
+        margin: 0 0 32px;
+        color: var(--muted);
+        font-size: 19px;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+      .hero-motion {
+        margin: 0;
+        text-align: center;
+      }
+      .hero-motion > img {
+        display: block;
+        width: min(100%, 350px);
+        height: auto;
+        margin: auto;
+      }
+      .hero-motion figcaption {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #tour-toggle {
+        min-height: 44px;
+        padding: 10px 20px;
+        background: var(--paper);
+        border: 1px solid #fff;
+        border-radius: 999px;
+        color: var(--blue);
+        font:
+          600 12px 'Segoe UI',
+          sans-serif;
+        box-shadow:
+          3px 4px 8px #c2cad3,
+          -3px -3px 8px #fff;
+        cursor: pointer;
+      }
+      #tour-toggle:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 5px;
+      }
+      .preview {
+        position: relative;
+        padding: 28px;
+        border: 1px solid #ffffffa0;
+        border-radius: 40px;
+        box-shadow: var(--raised);
+      }
+      .preview-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .preview-top img {
+        width: 78px;
+        height: 38px;
+        margin-top: -12px;
+      }
+      .board {
+        padding: 24px;
+        border-radius: 26px;
+        box-shadow: var(--inset);
+      }
+      .board-heading {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .board-heading img {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+      }
+      .board h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+      }
+      .board .caption {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .preview-card {
+        margin-top: 28px;
+        padding: 24px;
+        border: 1px solid #ffffffc0;
+        border-radius: 24px;
+        background: var(--paper);
+        box-shadow:
+          7px 8px 14px #bec5cf,
+          -7px -7px 14px #fff;
+      }
+      .badge {
+        display: inline-block;
+        border: 1px solid #e2f0f2;
+        border-radius: 999px;
+        background: linear-gradient(120deg, #bdd6e1, var(--aqua));
+        padding: 5px 12px;
+        color: #355969;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .preview-card h3 {
+        margin: 20px 0 14px;
+        font-size: 25px;
+        line-height: 1.25;
+        letter-spacing: -0.035em;
+        font-weight: 600;
+      }
+      .preview-card p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .preview-card .button {
+        width: 100%;
+        margin-top: 24px;
+        min-height: 44px;
+        font-size: 12px;
+      }
+      .preview-bottom {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin-top: 26px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .preview-bottom span:first-child {
+        color: #385e70;
+        font-weight: 600;
+      }
+      .overview {
+        padding-block: 16px 88px;
+      }
+      .section-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 32px;
+      }
+      .section-heading h2,
+      .closing h2 {
+        margin: 0;
+        font-size: clamp(30px, 3.4vw, 44px);
+        font-weight: 600;
+        letter-spacing: -0.05em;
+        line-height: 1.2;
+      }
+      .section-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+      }
+      .feature {
+        background: var(--paper);
+        padding: 30px;
+        border: 1px solid #ffffff90;
+        border-radius: 28px;
+        box-shadow:
+          8px 9px 18px #c2c8d1,
+          -8px -8px 18px #fff;
+      }
+      .feature-icon {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 28px;
+        border-radius: 16px;
+        color: var(--blue);
+        box-shadow: var(--inset);
+      }
+      svg {
+        width: 23px;
+        height: 23px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .feature h3 {
+        margin: 0 0 16px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+      }
+      .feature p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .faq {
+        padding-bottom: 72px;
+      }
+      details {
+        border-bottom: 1px solid var(--line);
+        padding: 22px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 18px;
+        font-weight: 600;
+      }
+      details p {
+        max-width: 720px;
+        color: var(--muted);
+        margin: 16px 0 0;
+      }
+      .closing p {
+        margin: 18px 0 0;
+        color: var(--muted);
+        max-width: 540px;
+      }
+      .closing {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 36px;
+        margin-bottom: 64px;
+        padding: 44px;
+        border: 1px solid #ffffffa0;
+        border-radius: 32px;
+        box-shadow: var(--inset);
+      }
+      .closing .button {
+        flex-shrink: 0;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: center;
+        padding-block: 24px 36px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      @media (max-width: 950px) {
+        .hero {
+          gap: 40px;
+        }
+        .shell {
+          width: calc(100% - 48px);
+        }
+        .preview {
+          padding: 20px;
+        }
+        .board {
+          padding: 18px;
+        }
+        .feature {
+          padding: 24px;
+        }
+      }
+      @media (max-width: 720px) {
+        .shell {
+          width: calc(100% - 40px);
+        }
+        header {
+          padding-block: 20px;
+        }
+        header nav {
+          gap: 12px;
+        }
+        header nav > a:not(.button) {
+          display: none;
+        }
+        header nav .button {
+          padding: 10px 18px;
+          min-height: 44px;
+          font-size: 12px;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          min-height: auto;
+          gap: 52px;
+          padding-block: 48px 64px;
+        }
+        h1 {
+          font-size: clamp(46px, 10vw, 64px);
+          max-width: 520px;
+        }
+        .hero-copy > p {
+          font-size: 17px;
+        }
+        .preview {
+          width: min(100%, 430px);
+          justify-self: center;
+        }
+        .section-heading {
+          display: block;
+        }
+        .section-heading p {
+          margin-top: 12px;
+        }
+        .features {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        .feature-icon {
+          margin-bottom: 22px;
+        }
+        .overview {
+          padding-bottom: 48px;
+        }
+        .closing {
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 28px;
+          margin-bottom: 40px;
+        }
+        footer {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Przejdź do treści</a>
+    <header class="shell">
+      <a class="brand" href="#" aria-label="Tapin — początek strony"
+        ><img
+          class="brand-mark"
+          src="./mark.svg?v=20260912-brand2"
+          alt=""
+          width="42"
+          height="42" /><img
+          class="wordmark"
+          src="./wordmark.svg?v=20260912-brand2"
+          alt="Tapin"
+          width="96"
+          height="47"
+      /></a>
+      <nav aria-label="Menu główne">
+        <a href="#tablica">Co to jest Tapin?</a><a href="#jak-to-dziala">Jak to działa?</a
+        ><a class="button" href="https://tapin-studio.web.app/panel.html"
+          >Zaloguj się do Tapin</a
+        >
+      </nav>
+    </header>
+    <main id="main" class="shell">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <span class="pill">Tablica studia</span>
+          <h1 id="hero-heading">Piszesz raz.<br />Wysyłasz<br />gdzie chcesz.</h1>
+          <p>
+            Ogłoszenia, plakaty i zapisy dla Twojego studia. Tapin zbiera je w jednym
+            miejscu, które udostępniasz klientkom jednym linkiem.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="https://tapin-studio.web.app/panel.html"
+              >Zaloguj się do Tapin <span aria-hidden="true">↗</span></a
+            ><a class="button" href="#jak-to-dziala">Zobacz, jak to działa</a>
+          </div>
+        </div>
+        <figure class="hero-motion">
+          <img
+            id="tour-image"
+            src="./tapin-tour-still.webp?v=20260912-brand2"
+            width="350"
+            height="590"
+            alt="Makiety sześciu etapów: nowe ogłoszenie, tytuł, termin, ważność, zapisy i publikacja."
+          />
+          <figcaption>
+            <span>Od ogłoszenia do publikacji</span
+            ><button type="button" id="tour-toggle" aria-pressed="false">
+              ▶ Odtwórz GIF
+            </button>
+          </figcaption>
+        </figure>
+      </section>
+      <section id="tablica" class="overview" aria-labelledby="board-heading">
+        <div class="section-heading">
+          <h2 id="board-heading">Co to jest Tapin?</h2>
+          <p>Internetowa tablica Twojego studia.</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true"
+              ><svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <path d="M7 9h10M7 13h6M7 16h8" /></svg
+            ></span>
+            <h3>Twoje ogłoszenia</h3>
+            <p>
+              Dodajesz informacje o warsztatach, zajęciach lub zmianach w studiu.
+              Wybierasz, co jest widoczne na tablicy. Gdy nie ma aktualnych ogłoszeń,
+              klientki widzą wizytówkę studia.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true"
+              ><svg viewBox="0 0 24 24">
+                <path
+                  d="m10 14 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M16 8l1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"
+                  transform="translate(1 0) scale(.9 1)"
+                /></svg
+            ></span>
+            <h3>Jeden link do studia</h3>
+            <p>
+              Wysyłasz klientkom adres swojej tablicy — na przykład przez WhatsApp. Pod
+              tym samym linkiem znajdą aktualne informacje. Nie potrzebują konta, żeby je
+              przeczytać.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true"
+              ><svg viewBox="0 0 24 24">
+                <rect x="4" y="3" width="16" height="18" rx="3" />
+                <circle cx="9" cy="8" r="1.5" />
+                <path d="m5 17 5-5 4 4 3-3 3 3" /></svg
+            ></span>
+            <h3>Plakat z ogłoszenia</h3>
+            <p>
+              Z tej samej treści przygotowujesz plakat. Wybierasz układ i kolor,
+              zapisujesz obrazek na telefonie i wysyłasz go tam, gdzie rozmawiasz ze
+              swoimi klientkami.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="jak-to-dziala" class="visual-guide" aria-labelledby="visual-title">
+        <div id="instrukcja" class="visual-intro">
+          <span class="pill">Instrukcja · 12 września 2026 · v3</span>
+          <h2 id="visual-title">Mniej czytania.<br />Zobacz, jak to zrobić.</h2>
+          <p>
+            Wybierz temat. Każdy krok ma własną makietę i oznaczone miejsce kliknięcia.
+            Włącz pokaz albo przechodź we własnym tempie.
+          </p>
+        </div>
+        <nav id="topic-grid" class="topic-grid" aria-label="Tematy instrukcji"></nav>
+        <div class="tutorial" id="tutorial">
+          <div class="tutorial-top">
+            <span id="topic-name"></span
+            ><button type="button" id="play-guide" aria-pressed="false">
+              ▶ Odtwórz pokaz
+            </button>
+          </div>
+          <div class="tutorial-grid">
+            <div class="screen-surface">
+              <div class="phone">
+                <div class="phone-brand">
+                  <img
+                    src="./wordmark.svg?v=20260912-brand2"
+                    width="94"
+                    height="46"
+                    alt="Tapin"
+                  /><span>Makieta</span>
+                </div>
+                <div id="tutorial-screen"></div>
+                <div class="phone-grip"></div>
+              </div>
+              <p class="mock-label">Makieta instruktażowa · bez prawdziwych danych</p>
+            </div>
+            <div class="tutorial-copy">
+              <div class="step-count" id="step-count"></div>
+              <h3 id="step-title"></h3>
+              <p id="step-copy"></p>
+              <div class="click-label">
+                <img src="./hand.svg" alt="" width="32" height="37" /><span
+                  id="click-label"
+                ></span>
+              </div>
+              <div
+                id="microsteps"
+                class="microsteps"
+                role="group"
+                aria-label="Kroki tematu"
+              ></div>
+              <div class="tutorial-controls">
+                <button class="button" type="button" id="tutorial-prev">Wstecz</button
+                ><button class="button primary" type="button" id="tutorial-next">
+                  Dalej
+                </button>
+              </div>
+              <p class="tutorial-note">
+                Kliknięcia pokazują obsługę. Niczego nie zapisują, nie publikują i nie
+                wysyłają.
+              </p>
+            </div>
+          </div>
+          <div class="play-progress" aria-hidden="true"><i></i></div>
+        </div>
+        <details class="full-instructions">
+          <summary>Potrzebujesz szczegółów? Rozwiń opis z instrukcji</summary>
+          <div id="full-instructions"></div>
+        </details>
+        <noscript><p>Włącz JavaScript, aby zobaczyć interaktywne makiety.</p></noscript>
+        <template id="chapter-1"
+          ><p>
+            Otwórz <a href="https://tapin-studio.web.app/panel">panel Tapin</a> i zaloguj
+            się kontem Google, które ma dostęp do studia.
+          </p>
+          <p>
+            Podczas otwierania aplikacji zobaczysz logo i animowany pasek ładowania. Jeśli
+            nie uda się jej otworzyć, wybierz <strong>Spróbuj ponownie</strong>.
+          </p>
+          <p>
+            Adres panelu służy Tobie. Klientkom wysyłaj adres
+            <strong>tablicy studia</strong>, widoczny w panelu i dodawany do wiadomości
+            przy udostępnianiu.
+          </p>
+          <p>Dolne menu:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Przycisk</th>
+                <th>Co otwiera</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Start</td>
+                <td>Podsumowanie oraz widoczność ogłoszenia i wizytówki.</td>
+              </tr>
+              <tr>
+                <td>Nowe</td>
+                <td>Kreator nowego ogłoszenia.</td>
+              </tr>
+              <tr>
+                <td>Odśwież</td>
+                <td>
+                  Ponowne wczytanie aplikacji. Przed odświeżeniem zapisz edytowaną treść.
+                </td>
+              </tr>
+              <tr>
+                <td>Więcej</td>
+                <td>Historię, wejścia i konto studia.</td>
+              </tr>
+            </tbody>
+          </table>
+        </template>
+        <template id="chapter-2"
+          ><p>
+            <strong>Ogłoszenie</strong> służy do aktualnych informacji, zajęć lub
+            wydarzenia. Może mieć datę końca widoczności oraz zapisy.
+          </p>
+          <p>
+            <strong>Wizytówka</strong> to stała prezentacja studia. Może zawierać opis,
+            grafik, cenę i plakat, ale nie ma przycisków „Idę”.
+          </p>
+          <p>
+            Na tablicy mogą być widoczne oba elementy. Wtedy ogłoszenie jest nad
+            wizytówką. Aktywne ogłoszenie może być jedno; przy publikacji kolejnego
+            aplikacja pyta o zastąpienie poprzedniego. Przełączniki „Widoczne” i „Ukryte”
+            decydują, co pokazujesz klientkom. Odznaczenie widoczności otwiera okno
+            potwierdzenia. <strong>Anuluj</strong> pozostawia treść na tablicy. Po
+            potwierdzeniu zdjęcia ogłoszenia jego miejsce na ekranie Start zajmuje
+            przycisk <strong>+ Dodaj nowe ogłoszenie</strong>. Żaden szkic ani
+            wcześniejszy wpis nie pojawia się automatycznie; znajdziesz je w historii.
+            Wizytówka nie wygasa. Gdy ogłoszenie zostanie zdjęte lub minie jego data
+            ważności, wizytówka pojawia się automatycznie — także wtedy, gdy wcześniej
+            była odznaczona. Jej przełącznik decyduje o pokazywaniu jej obok aktualnego
+            ogłoszenia.
+          </p>
+        </template>
+        <template id="chapter-3"
+          ><ol>
+            <li>Wybierz <strong>Nowe</strong> w dolnym menu.</li>
+            <li>
+              Wpisz <strong>Tytuł</strong>, a niżej <strong>Opis</strong>, jeśli jest
+              potrzebny.
+            </li>
+            <li>
+              W sekcji <strong>Kiedy</strong> uzupełnij dzień i godzinę. Możesz dodać
+              nazwę zajęć i czas trwania.
+            </li>
+            <li>Wpisz cenę, jeśli chcesz ją pokazać.</li>
+            <li>
+              Opcjonalnie ustaw <strong>Ważne do</strong>. Ogłoszenie pozostanie widoczne
+              do końca tego dnia w Polsce. Bez daty będzie widoczne, dopóki go nie
+              zdejmiesz.
+            </li>
+            <li>
+              W sekcji <strong>Zapisy klientek</strong> zdecyduj, czy pokazywać przyciski
+              odpowiedzi i czy prosić o imię.
+            </li>
+            <li>Dostosuj plakat w <strong>Wygląd i podgląd</strong>.</li>
+            <li>
+              Wybierz <strong>Zapisz szkic</strong>, <strong>Opublikuj</strong> albo
+              <strong>Wyślij na WhatsApp</strong>.
+            </li>
+          </ol>
+          <p>
+            <strong>Zapisz szkic</strong> zachowuje wpis bez wystawiania go na tablicy.
+            Szkic również wymaga uzupełnienia wymaganych pól formularza. Aplikacja nie
+            zapisuje każdej zmiany automatycznie.
+          </p>
+          <p>
+            <strong>Opublikuj</strong> wystawia wpis na tablicy.
+            <strong>Wyślij na WhatsApp</strong> w kreatorze najpierw zapisuje i publikuje
+            ogłoszenie, a potem otwiera udostępnianie. Zamknięcie okna udostępniania nie
+            cofa publikacji.
+          </p>
+        </template>
+        <template id="chapter-4"
+          ><p>
+            Domyślnie kreator pokazuje <strong>Pojedyncze terminy</strong> z jednym pustym
+            terminem. Kolejny dodasz przyciskiem <strong>Dodaj kolejny termin</strong>.
+          </p>
+          <p>
+            W trybie <strong>Grafik tygodniowy</strong> wybierz dni, w których prowadzisz
+            zajęcia. Jeśli w jednym dniu są różne zajęcia, użyj
+            <strong>Dodaj zajęcia w tym dniu</strong> i uzupełnij nowy wiersz. Godziny
+            podawane są w formacie 24-godzinnym, np. 17:30.
+          </p>
+          <p>
+            Podczas edycji możesz przełączać oba tryby — każdy pamięta swoje wiersze w
+            otwartym formularzu. Zapis dotyczy aktualnie wybranego trybu.
+          </p>
+          <p>
+            Grafik możesz przedstawić jako listę, tabelę na plakacie lub osobny kolorowy
+            grafik. W kolorowym grafiku ta sama nazwa zajęć otrzymuje ten sam kolor w
+            różnych dniach. Literówka może zostać potraktowana jako inna nazwa. Szeroką
+            tabelę na telefonie można przesuwać poziomo.
+          </p>
+          <p>
+            Terminy opisują dni tygodnia i godziny. Nie tworzą osobnych rezerwacji na
+            każdą datę ani każdego rodzaju zajęcia. Odpowiedź „Idę” dotyczy całego
+            ogłoszenia.
+          </p>
+        </template>
+        <template id="chapter-5"
+          ><p>
+            Wybierz gotowe tło, własny kolor lub własne zdjęcie. Dla własnego zdjęcia użyj
+            JPG, PNG albo WebP. Po wyborze poczekaj, aż pojawi się w podglądzie.
+          </p>
+          <p>
+            Kolor głównego nagłówka i kolor treści ustawiasz osobno. Możesz też włączać i
+            wyłączać pogrubienie. Nazwa studia, podpisy i dni mają dodatkowe, stonowane
+            odcienie wyliczane przez aplikację — nie mają osobnych pickerów koloru. Cena
+            może być przedstawiona w kole albo jako tekst.
+          </p>
+          <p>
+            Sprawdź plakat po wpisaniu całej treści: dłuższy opis lub większy grafik
+            zmieniają jego wysokość. Opis i zwykła lista terminów są wyśrodkowane. Tabela
+            zachowuje układ kolumn. Podgląd kreatora, udostępniany obrazek i plakat na
+            tablicy korzystają z tego samego mechanizmu rysowania.
+          </p>
+        </template>
+        <template id="chapter-6"
+          ><ol>
+            <li>Wybierz <strong>Wyślij na WhatsApp</strong>.</li>
+            <li>
+              W oknie <strong>Plakat i tekst</strong> naciśnij przycisk udostępniania.
+            </li>
+            <li>
+              W oknie telefonu wybierz WhatsApp, odbiorczynię lub grupę i wyślij
+              wiadomość.
+            </li>
+            <li>Sprawdź, czy wiadomość zawiera plakat, tekst i link do tablicy.</li>
+          </ol>
+          <p>
+            Przekazywanie obrazka i tekstu zależy od telefonu oraz WhatsAppa. Jeśli tekst
+            nie został dodany, rozwiń <strong>Brakuje tekstu w WhatsAppie?</strong>,
+            skopiuj go i wklej do wiadomości. Możesz też użyć
+            <strong>Zapisz obrazek</strong> i dołączyć zapisany plakat ręcznie.
+          </p>
+          <p>
+            <strong>Link prowadzi zawsze do aktualnej tablicy studia.</strong> Po zmianie
+            ogłoszenia także stara wiadomość otworzy nową zawartość tablicy. Wysłany
+            obrazek pozostaje taki jak w momencie wysyłki — późniejsza edycja go nie
+            zmieni.
+          </p>
+        </template>
+        <template id="chapter-7"
+          ><p>
+            Szkice znajdziesz w <strong>Więcej → Historia → Szkice</strong>. Otwórz
+            wybrany wpis, popraw treść i opublikuj, kiedy będzie gotowy. W historii są
+            również ogłoszenia zdjęte z tablicy i zakończone.
+          </p>
+          <p>
+            Na ekranie Start kliknij tytuł ogłoszenia lub
+            <strong>Zobacz ogłoszenie</strong>. Otworzą się wykresy wejść i zapisów oraz
+            podgląd plakatu. Poniżej wybierz <strong>Edytuj</strong>, a po zmianach
+            <strong>Zapisz zmiany</strong>. Opcja
+            <strong>Użyj ponownie</strong> przygotowuje kopię wpisu do nowej publikacji.
+            Sprawdź terminy i datę końca przed wystawieniem.
+          </p>
+          <p>
+            Szkice i ogłoszenia zdjęte z tablicy są dostępne tylko dla właścicielki
+            studia.
+          </p>
+        </template>
+        <template id="chapter-8"
+          ><p>
+            Na ekranie Start kliknij tytuł wizytówki lub
+            <strong>Zobacz wizytówkę</strong>. Zobaczysz jej wejścia, podgląd i przyciski.
+            Wybierz <strong>Edytuj</strong> poniżej. Uzupełnij treść i wygląd, a następnie
+            <strong>Zapisz</strong>. Możesz też zapisać obrazek lub udostępnić wizytówkę
+            na WhatsApp. Udostępnianie wizytówki zapisuje wprowadzone zmiany przed
+            przygotowaniem wiadomości.
+          </p>
+          <p>
+            W <strong>Więcej → Konto</strong> zmienisz nazwę studia, logo i jego położenie
+            oraz wylogujesz się.
+          </p>
+          <p>
+            Wizytówka nie ma daty ważności ani zapisów. Jej wcześniejszą wersję można
+            przywrócić w kreatorze; historia jest prywatna.
+          </p>
+        </template>
+        <template id="chapter-9"
+          ><p>
+            Przy ogłoszeniu otwórz <strong>Zobacz listę osób</strong>, aby sprawdzić
+            otrzymane odpowiedzi. Klientki nie widzą listy imion pozostałych osób.
+          </p>
+          <p>Na ekranie Start:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Wskaźnik</th>
+                <th>Znaczenie</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Łącznie</td>
+                <td>Zliczone otwarcia tablicy studia.</td>
+              </tr>
+              <tr>
+                <td>Ten tydzień</td>
+                <td>Zliczone otwarcia tablicy w bieżącym tygodniu.</td>
+              </tr>
+              <tr>
+                <td>Zapisy</td>
+                <td>Aktualna liczba odpowiedzi „Idę” przy wyróżnionym ogłoszeniu.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Wejścia nie oznaczają unikalnych osób ani wyświetleń obrazka w WhatsAppie.
+            Ponowne otwarcie tablicy może zwiększyć licznik. Gdy widać ogłoszenie i
+            wizytówkę, otwarcie tablicy nie jest liczone jako dwa osobne wejścia. W
+            <strong>Więcej → Wejścia</strong> zobaczysz wykresy dla całej tablicy,
+            wizytówki i ogłoszeń: dziś, bieżący tydzień, miesiąc, rok oraz łącznie. Przy
+            ogłoszeniach są również aktualne odpowiedzi „Idę” i „Nie tym razem”. Odwołanie
+            zapisu zmniejsza liczbę odpowiedzi „Idę”.
+          </p>
+          <p>
+            Wejścia wizytówki i ogłoszenia są zliczane osobno, tylko gdy dany element jest
+            widoczny. Osobny licznik wizytówki działa od tej aktualizacji; wcześniejszych
+            wejść nie rozdzielamy wstecz — pozostają w statystykach tablicy.
+          </p>
+          <p>
+            Wyniki są pobierane przy otwieraniu ekranów, po powrocie do aplikacji i co 30
+            sekund podczas oglądania statystyk lub szczegółów. Przy problemie z
+            połączeniem aplikacja oznacza, że pokazuje ostatnio pobrane dane. Kliknięcie
+            pozycji otwiera szczegóły i przyciski, w tym <strong>Edytuj</strong>.
+          </p>
+        </template>
+        <template id="chapter-10"
+          ><ol>
+            <li>Otwórz otrzymany link do tablicy studia.</li>
+            <li>Przeczytaj ogłoszenie i sprawdź termin.</li>
+            <li>
+              Jeśli są zapisy, wybierz <strong>Idę</strong>, podaj imię, gdy aplikacja o
+              nie poprosi, i potwierdź.
+            </li>
+            <li>
+              Jeśli rezygnujesz, wróć do tej samej tablicy w tej samej przeglądarce i
+              wybierz <strong>Odwołaj obecność</strong>. Potwierdź tę samą opcję w oknie
+              <strong>Odwołać obecność?</strong>.
+            </li>
+          </ol>
+          <p>
+            Możesz też wybrać odpowiedź odmowną i później zmienić decyzję. Napisy na
+            przyciskach mogą być dostosowane przez studio.
+          </p>
+          <p>
+            Nie potrzebujesz konta. Aplikacja pamięta odpowiedź w tej przeglądarce na tym
+            urządzeniu. Otwarcie linku na innym telefonie, w innej przeglądarce lub po
+            wyczyszczeniu danych może nie pokazać wcześniejszej odpowiedzi. W takiej
+            sytuacji skontaktuj się ze studiem zamiast zapisywać się ponownie.
+          </p>
+        </template>
+        <template id="chapter-11"
+          ><table>
+            <thead>
+              <tr>
+                <th>Sytuacja</th>
+                <th>Co zrobić</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Nie widać nowych zmian</td>
+                <td>Zapisz formularz, użyj Odśwież i ponownie otwórz link do tablicy.</td>
+              </tr>
+              <tr>
+                <td>Nie można opublikować</td>
+                <td>
+                  Sprawdź wymagane pola, termin i komunikat aplikacji. Data ważności jest
+                  opcjonalna.
+                </td>
+              </tr>
+              <tr>
+                <td>Nie pojawia się własne zdjęcie</td>
+                <td>Sprawdź format pliku, poczekaj na podgląd i ponownie zapisz.</td>
+              </tr>
+              <tr>
+                <td>Brakuje tekstu na WhatsAppie</td>
+                <td>Skorzystaj z rozwijanej pomocy w oknie Plakat i tekst.</td>
+              </tr>
+              <tr>
+                <td>Nie ma przycisku Idę</td>
+                <td>
+                  Sprawdź, czy oglądasz aktualne ogłoszenie z włączonymi zapisami;
+                  wizytówka nie ma zapisów.
+                </td>
+              </tr>
+              <tr>
+                <td>Zapis nie powiódł się</td>
+                <td>
+                  Pozostań w formularzu, sprawdź połączenie i ponów zapis. Nie zakładaj,
+                  że zmiany zostały zachowane.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Przy zgłoszeniu błędu podaj ekran, wykonane kroki i model telefonu. Jeśli
+            dołączasz zrzut, zasłoń imiona i inne dane klientek.
+          </p>
+        </template>
+      </section>
+      <section class="faq" aria-labelledby="faq-heading">
+        <div class="section-heading"><h2 id="faq-heading">Warto wiedzieć</h2></div>
+        <details>
+          <summary>Dla kogo jest Tapin?</summary>
+          <p>
+            Dla właścicielek studiów, które chcą przekazywać klientkom informacje o
+            zajęciach, warsztatach i zmianach. Tablica, plakaty i zapisy są dostępne z
+            jednego panelu.
+          </p>
+        </details>
+        <details>
+          <summary>Czy klientki muszą instalować aplikację?</summary>
+          <p>
+            Nie. Tablica otwiera się w przeglądarce po kliknięciu linku. Klientki nie
+            zakładają konta. Przy zapisie podają imię, jeśli studio o nie poprosi.
+          </p>
+        </details>
+        <details>
+          <summary>Jak zalogować się do Tapin?</summary>
+          <p>
+            Przycisk „Zaloguj się do Tapin” otwiera panel aplikacji. Logowanie odbywa się
+            przez Google. Na obecnym etapie dostęp do panelu mają tylko udostępnione
+            konta.
+          </p>
+        </details>
+        <details>
+          <summary>Czy Tapin sam wysyła wiadomości?</summary>
+          <p>
+            Nie. Tapin przygotowuje treść i plakat, a Ty decydujesz, komu i gdzie je
+            wyślesz. Możesz skorzystać z udostępniania w telefonie lub zapisać obrazek.
+          </p>
+        </details>
+        <details>
+          <summary>Co dzieje się po zakończeniu ogłoszenia?</summary>
+          <p>
+            Jeśli ustawisz datę „Ważne do”, ogłoszenie wygasa po jej upływie. Gdy na
+            tablicy nie ma aktualnego ogłoszenia, wyświetla się wizytówka studia.
+          </p>
+        </details>
+      </section>
+      <section class="closing" aria-labelledby="closing-heading">
+        <div>
+          <h2 id="closing-heading">Twoje studio.<br />Wszystko na tablicy.</h2>
+          <p>
+            Masz już dostęp? Otwórz panel Tapin i zarządzaj ogłoszeniami swojego studia.
+          </p>
+        </div>
+        <a class="button primary" href="https://tapin-studio.web.app/panel.html"
+          >Zaloguj się do Tapin <span aria-hidden="true">↗</span></a
+        >
+      </section>
+    </main>
+    <footer class="shell">
+      <span>Tapin — Tablica studia</span><a href="#main">Początek strony ↑</a>
+    </footer>
+  </body>
+</html>

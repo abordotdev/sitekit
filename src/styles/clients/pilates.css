@@ -1,0 +1,351 @@
+/* Style szablonu "pilates". Wczytywane tylko dla tego klienta, POZA warstwa
+   podstaw, wiec nadpisuja src/styles/base.css niezaleznie od kolejnosci.
+   Uzywaj wylacznie zmiennych motywu (var(--kolor-*), var(--czcionka-*))
+   i wartosci z nich wyprowadzonych przez color-mix.
+
+   Kierunek: "Poranne swiatlo" - szalwiowe tlo, sosnowa zielen, maslowy zloty
+   akcent, naglowki szeryfowe. Sekcje ida pasami koloru (nie odstepu), jeden
+   pas jest ciemny z jasnym tekstem, kafelki maja zaokraglenie, cien i
+   pierscien podswietlenia przy najechaniu, ikony liniowe sa wbudowanymi SVG
+   w masce (kolor bierzemy z var(), maska daje tylko ksztalt). */
+
+:root {
+  /* promienie i cienie kart, wyprowadzone z tekstu/akcentu motywu */
+  --pilates-promien: 1.35rem;
+  --pilates-promien-mala: 1rem;
+  --pilates-cien: 0 10px 24px color-mix(in srgb, var(--color-text) 16%, transparent);
+  --pilates-cien-hover: 0 18px 34px color-mix(in srgb, var(--color-text) 24%, transparent);
+  --pilates-pierscien:
+    0 0 0 2px var(--color-accent),
+    0 0 0 5px color-mix(in srgb, var(--color-accent) 30%, transparent);
+
+  /* pasy sekcji */
+  --pilates-pas-cieply: color-mix(
+    in srgb,
+    var(--color-accent) 15%,
+    var(--color-background)
+  );
+  --pilates-arc-h: clamp(2.5rem, 6vw, 4.5rem);
+
+  /* odznaki ikon: kolko w kolorze glownym, ikona w kolorze akcentu */
+  --pilates-odznaka-tlo: var(--color-primary);
+  --pilates-odznaka-ikona: var(--color-accent);
+
+  /* ikony liniowe jako maski SVG w data: - definiuja tylko ksztalt (czern),
+     kolor nadaje wylacznie CSS przez background-color + mask-image */
+  --ikona-mata: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'2.5'%20y%3D'9'%20width%3D'14'%20height%3D'6'%20rx%3D'1.6'%2F%3E%3Cpath%20d%3D'M16.5%209c3%200%205%201.3%205%203s-2%203-5%203'%2F%3E%3C%2Fsvg%3E");
+  --ikona-sprezyna: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3%206.5c2%200%202%203%204%203s2-3%204-3%202%203%204%203%202-3%204-3'%2F%3E%3Cpath%20d%3D'M3%2012c2%200%202%203%204%203s2-3%204-3%202%203%204%203%202-3%204-3'%2F%3E%3Cpath%20d%3D'M3%2017.5c2%200%202%203%204%203s2-3%204-3%202%203%204%203%202-3%204-3'%2F%3E%3C%2Fsvg%3E");
+  --ikona-oddech: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%3E%3Cpath%20d%3D'M3%2015a9%209%200%200%201%2018%200'%2F%3E%3Cpath%20d%3D'M6.5%2015a5.5%205.5%200%200%201%2011%200'%2F%3E%3Cpath%20d%3D'M10%2015a2%202%200%200%201%204%200'%2F%3E%3C%2Fsvg%3E");
+  --ikona-kregoslup: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%202c-2.2%202%202.2%204%200%206s-2.2%204%200%206%202.2%204%200%206'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'2'%20r%3D'1'%20fill%3D'%23000'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'20'%20r%3D'1'%20fill%3D'%23000'%20stroke%3D'none'%2F%3E%3C%2Fsvg%3E");
+  --ikona-zegar: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'9'%2F%3E%3Cpath%20d%3D'M12%207.5V12l3.2%202'%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ================= Sekcje pelnym pasem koloru, bez odstepu ================= */
+main > section,
+main > .pasek-grafiku {
+  margin: 0;
+}
+
+/* ================= Nadkreslenia sekcji: male, rozstrzelone litery ================= */
+.hero-tresc::before,
+main > section > .srodek > h2::before,
+.onas-tekst > h2::before,
+.kontakt-panel > h2::before,
+main:has(.formularz) .tresc-strony > h1::before,
+main:has(.galeria) .tresc-strony > h1::before,
+main:has(.pozycje .dodatkowe) .tresc-strony > h1::before,
+main:has(.onas) .tresc-strony > h1::before,
+main:has(.uslugi) .tresc-strony > h1::before,
+.pasek-grafiku .srodek::before {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: var(--odstep-sm);
+}
+.hero-tresc::before {
+  content: 'Studio pilates w Poznaniu';
+  color: var(--color-background);
+}
+main > section:has(> .srodek > .uslugi) > .srodek > h2::before,
+main:has(.uslugi) .tresc-strony > h1::before {
+  content: 'Cennik i karnety';
+}
+.onas-tekst > h2::before,
+main:has(.onas) .tresc-strony > h1::before {
+  content: 'Poznaj studio';
+}
+main > section:has(> .srodek > .opinie-siatka) > .srodek > h2::before {
+  content: 'Glosy z zajec';
+}
+.kontakt-panel > h2::before,
+main:has(.formularz) .tresc-strony > h1::before {
+  content: 'Napisz lub zadzwon';
+}
+main:has(.pozycje .dodatkowe) .tresc-strony > h1::before {
+  content: 'Pelny grafik';
+}
+main:has(.galeria) .tresc-strony > h1::before {
+  content: 'Zdjecia ze studia';
+}
+.pasek-grafiku .srodek::before {
+  content: 'Najblizsze zajecia';
+}
+/* w ciemnym pasie (O nas) nadkreslenie musi byc jasne, nie ciemnozielone */
+main > section:has(> .srodek.onas) .onas-tekst > h2::before {
+  color: var(--color-background);
+}
+
+/* ================= Sekcja glowna: cieplejsza nakladka + luk w kolor ================= */
+.hero-nakladka {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 8%, transparent) 0%,
+    color-mix(in srgb, var(--color-primary) 55%, transparent) 62%,
+    color-mix(in srgb, var(--color-primary) 88%, transparent) 100%
+  );
+}
+.hero-tresc {
+  z-index: 2;
+}
+/* Luk na styku zdjecia z kolejnym pasem: plaska elipsa wystaje ponad dolna
+   krawedz hero, reszte obcina overflow:hidden z .hero--zdjecie. Kolor jest
+   ten sam co tlo paska grafiku zaraz pod hero, wiec zdjecie "wchodzi" w
+   kolor, zamiast konczyc sie prosta krawedzia. */
+.hero--zdjecie::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--pilates-arc-h) * -0.5);
+  height: var(--pilates-arc-h);
+  border-radius: 50%;
+  background: var(--pilates-pas-cieply);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ================= Pasek grafiku: cieply pas tuz pod zdjeciem ================= */
+.pasek-grafiku {
+  background: var(--pilates-pas-cieply);
+  border-bottom: none;
+}
+.pasek-grafiku .srodek {
+  padding-block: var(--odstep-lg) var(--odstep-md);
+  position: relative;
+}
+.pasek-grafiku-lista li {
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  background: var(--color-background);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+.pasek-grafiku-lista li:hover,
+.pasek-grafiku-lista li:focus-within {
+  transform: translateY(-0.15rem);
+  box-shadow: var(--pilates-pierscien);
+  border-color: transparent;
+}
+.pasek-grafiku-nazwa::before {
+  content: '';
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: 0.4rem;
+  vertical-align: -0.12em;
+  background-color: var(--color-primary);
+  mask-image: var(--ikona-mata);
+  -webkit-mask-image: var(--ikona-mata);
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+.pasek-grafiku-lista li:nth-of-type(5n + 2) .pasek-grafiku-nazwa::before {
+  mask-image: var(--ikona-sprezyna);
+  -webkit-mask-image: var(--ikona-sprezyna);
+}
+.pasek-grafiku-lista li:nth-of-type(5n + 3) .pasek-grafiku-nazwa::before {
+  mask-image: var(--ikona-kregoslup);
+  -webkit-mask-image: var(--ikona-kregoslup);
+}
+.pasek-grafiku-lista li:nth-of-type(5n + 4) .pasek-grafiku-nazwa::before {
+  mask-image: var(--ikona-oddech);
+  -webkit-mask-image: var(--ikona-oddech);
+}
+.pasek-grafiku-lista li:nth-of-type(5n + 5) .pasek-grafiku-nazwa::before {
+  mask-image: var(--ikona-zegar);
+  -webkit-mask-image: var(--ikona-zegar);
+}
+
+/* ================= Oferta: jasny pas na tle strony ================= */
+main > section:has(> .srodek > .uslugi) {
+  background: var(--color-background);
+  padding-block: var(--odstep-sekcja);
+}
+
+/* ================= O nas: ciemny pas, jasny tekst ================= */
+main > section:has(> .srodek.onas) {
+  background: var(--color-primary);
+  color: var(--color-background);
+  padding-block: var(--odstep-sekcja);
+}
+.onas-zdjecie {
+  box-shadow: var(--pilates-cien);
+}
+/* karta cytatu w ciemnym pasie zostaje jasna - trzeba jej wlasny, ciemny tekst */
+.onas-cytat {
+  border-radius: var(--pilates-promien);
+  border: none;
+  box-shadow: var(--pilates-cien);
+}
+.onas-cytat p,
+.onas-cytat footer {
+  color: var(--color-text);
+}
+
+/* ================= Opinie: jasny pas, karty opinii ================= */
+main > section:has(> .srodek > .opinie-siatka) {
+  background: var(--color-background);
+  padding-block: var(--odstep-sekcja);
+}
+.opinie-siatka > blockquote {
+  border-radius: var(--pilates-promien);
+  border: none;
+  box-shadow: var(--pilates-cien);
+  background: var(--panel);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.opinie-siatka > blockquote:hover {
+  transform: translateY(-0.2rem);
+  box-shadow: var(--pilates-cien-hover);
+}
+
+/* ================= Kontakt: cieply pas, karta uniesiona ================= */
+main > section:has(> .srodek > .kontakt-panel) {
+  background: var(--pilates-pas-cieply);
+  padding-block: var(--odstep-sekcja);
+}
+.kontakt-panel {
+  background: var(--color-background);
+  border: none;
+  border-radius: calc(var(--pilates-promien) + 0.25rem);
+  box-shadow: var(--pilates-cien);
+}
+.kontakt-godziny li {
+  border-color: color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+
+/* ================= Kafelki oferty i grafiku: zaokraglenie, cien, odznaka ================= */
+.uslugi li,
+.pozycje li {
+  position: relative;
+  border: none;
+  border-radius: var(--pilates-promien);
+  background: var(--panel);
+  box-shadow: var(--pilates-cien);
+  padding: calc(var(--odstep-xl) + 3.25rem) var(--odstep-xl) var(--odstep-xl);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.uslugi li:hover,
+.uslugi li:focus-within,
+.pozycje li:hover,
+.pozycje li:focus-within {
+  transform: translateY(-0.3rem);
+  box-shadow: var(--pilates-cien-hover), var(--pilates-pierscien);
+  border-color: transparent;
+}
+.uslugi li::before,
+.pozycje li::before {
+  content: '';
+  position: absolute;
+  top: var(--odstep-xl);
+  left: var(--odstep-xl);
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--pilates-odznaka-tlo);
+}
+.uslugi li::after,
+.pozycje li::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--odstep-xl) + 0.7rem);
+  left: calc(var(--odstep-xl) + 0.7rem);
+  width: 1.35rem;
+  height: 1.35rem;
+  background-color: var(--pilates-odznaka-ikona);
+  mask-image: var(--ikona-mata);
+  -webkit-mask-image: var(--ikona-mata);
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+.uslugi li:nth-child(5n + 2)::after,
+.pozycje li:nth-child(5n + 2)::after {
+  mask-image: var(--ikona-sprezyna);
+  -webkit-mask-image: var(--ikona-sprezyna);
+}
+.uslugi li:nth-child(5n + 3)::after,
+.pozycje li:nth-child(5n + 3)::after {
+  mask-image: var(--ikona-kregoslup);
+  -webkit-mask-image: var(--ikona-kregoslup);
+}
+.uslugi li:nth-child(5n + 4)::after,
+.pozycje li:nth-child(5n + 4)::after {
+  mask-image: var(--ikona-oddech);
+  -webkit-mask-image: var(--ikona-oddech);
+}
+.uslugi li:nth-child(5n + 5)::after,
+.pozycje li:nth-child(5n + 5)::after {
+  mask-image: var(--ikona-zegar);
+  -webkit-mask-image: var(--ikona-zegar);
+}
+
+/* ================= Galeria ================= */
+.galeria img {
+  border-radius: var(--pilates-promien-mala);
+  box-shadow: var(--pilates-cien);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.galeria img:hover,
+.galeria img:focus-visible {
+  transform: translateY(-0.2rem);
+  box-shadow: var(--pilates-cien-hover), var(--pilates-pierscien);
+}
+
+/* ================= Formularz ================= */
+.formularz input[type='text'],
+.formularz input[type='email'],
+.formularz textarea {
+  border-radius: var(--pilates-promien-mala);
+  border-color: color-mix(in srgb, var(--color-text) 22%, transparent);
+}
+.formularz input[type='text']:focus-visible,
+.formularz input[type='email']:focus-visible,
+.formularz textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Ruch przy przewijaniu (pojawianie sie sekcji i kart) dziedziczymy wprost
+   z podstawy.css - dziala na "main > section:not(.hero)" i na kartach
+   ".uslugi li, .pozycje li, blockquote". Nic tu nie trzeba dopisywac, zeby
+   tego nie nadpisac slabsza wersja (samo opacity zamiast slide+opacity). */

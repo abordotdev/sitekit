@@ -1,0 +1,51 @@
+---
+import { client, clientId } from '../../lib/active.js'
+
+const zdjecia = client.photos || []
+const sciezka = (plik) => `/images/${clientId}/${plik}`
+---
+
+<style is:inline>
+  .hl-galeria-pod .hl-galeria-siatka {
+    margin-top: 0.5rem;
+  }
+</style>
+
+<section class="hl-pod hl-galeria-pod">
+  <div class="hl-srodek">
+    <h1>Galeria</h1>
+    <hr class="hl-pod-linia" />
+    <p class="hl-pod-lead">
+      Realizacje {client.name} — przeszklenia, tarasy i detale, które budują światło w domu.
+    </p>
+
+    {
+      zdjecia.length > 0 && (
+        <div class="hl-galeria-siatka" data-hl-reveal>
+          {zdjecia.map((z) => (
+            <button
+              class="hl-galeria-item"
+              type="button"
+              data-hl-lb={sciezka(z.file)}
+              data-hl-alt={z.description}
+              aria-label={z.description}
+            >
+              <img
+                src={sciezka(z.file)}
+                alt={z.description}
+                loading="lazy"
+                width="800"
+                height="600"
+              />
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <div style="margin-top: 3rem; display: flex; flex-wrap: wrap; gap: 1rem;">
+      <button class="hl-przycisk" data-hl-modal-open type="button">Umów pomiar</button>
+      <a class="hl-przycisk hl-przycisk-obrys" href="/kontakt/">Kontakt</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,151 @@
+---
+import { client, clientId } from '../../lib/active.js'
+
+const maUslugi = client.services.length > 0
+const servicePhotos = client.servicePhotos || []
+const sciezkaZdj = (plik) => (plik ? `/images/${clientId}/${plik}` : '')
+---
+
+<style is:inline>
+  .sl-pod {
+    padding-block: 1.5rem 3.5rem;
+  }
+  .sl-pod-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .sl-pod-badge {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 2.5px solid var(--sl-czarny);
+    background: var(--sl-gradient-brand);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .sl-pod-top h1 {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    margin: 0;
+  }
+  .sl-pod-lead {
+    max-width: 52ch;
+    margin-bottom: 2rem;
+  }
+  .sl-oferta-siatka {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .sl-oferta-siatka {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .sl-oferta-siatka {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.35rem;
+    }
+  }
+  .sl-oferta-karta {
+    background: var(--sl-bialy);
+    border: 3px solid var(--sl-czarny);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0.2rem 0.2rem 0 var(--sl-indygo);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .sl-oferta-foto {
+    aspect-ratio: 4 / 3;
+    border-bottom: 2.5px solid var(--sl-czarny);
+    overflow: hidden;
+    background: var(--sl-gradient);
+  }
+  .sl-oferta-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .sl-oferta-body {
+    padding: 1.1rem 1.05rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .sl-oferta-body h2 {
+    font-size: 1.2rem;
+    margin: 0 0 0.45rem;
+  }
+  .sl-oferta-body p {
+    margin: 0;
+    max-width: none;
+    font-size: 0.92rem;
+    flex: 1;
+  }
+  .sl-oferta-cena {
+    display: inline-block;
+    margin-top: 1rem;
+    align-self: flex-start;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 2px solid var(--sl-czarny);
+    background: color-mix(in srgb, var(--sl-indygo) 22%, white);
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--sl-czarny);
+  }
+  .sl-pod-cta {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>
+
+<section class="sl-pod">
+  <div class="sl-srodek">
+    <div class="sl-pod-top sl-reveal">
+      <span class="sl-pod-badge">Oferta</span>
+      <h1>Paczki contentowe</h1>
+    </div>
+    <p class="sl-pod-lead sl-reveal">
+      Cztery ścieżki współpracy — od strategii po Ads. Widełki orientacyjne, dokładną
+      wycenę dogadamy po krótkim briefie.
+    </p>
+
+    {
+      maUslugi && (
+        <div class="sl-oferta-siatka">
+          {client.services.map((u, i) => {
+            const foto = sciezkaZdj(servicePhotos[i])
+            return (
+              <article class="sl-oferta-karta sl-reveal">
+                <div class="sl-oferta-foto">
+                  {foto && (
+                    <img src={foto} alt="" loading="lazy" width="600" height="450" />
+                  )}
+                </div>
+                <div class="sl-oferta-body">
+                  <h2>{u.name}</h2>
+                  <p>{u.description}</p>
+                  <span class="sl-oferta-cena">{u.price}</span>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )
+    }
+
+    <div class="sl-pod-cta sl-reveal">
+      <button class="sl-przycisk" type="button" data-sl-modal-open
+        >Zapytaj o content</button
+      >
+      <a class="sl-przycisk sl-przycisk-obrys" href="/kontakt/">Napisz DM</a>
+    </div>
+  </div>
+</section>

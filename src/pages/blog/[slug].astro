@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { client, clientId } from '../../lib/active.js'
+
+export function getStaticPaths() {
+  if (!client.blog) return []
+
+  const modules = import.meta.glob('../../content/blog/**/*.md', { eager: true })
+  return Object.entries(modules)
+    .filter(([path]) => path.includes(`/blog/${clientId}/`))
+    .map(([path, mod]) => ({
+      params: { slug: path.split('/').at(-1).replace('.md', '') },
+      props: { mod },
+    }))
+}
+
+const { mod } = Astro.props
+const Body = mod.Content
+---
+
+<Layout title={mod.frontmatter.title}>
+  <article class="srodek tresc-strony">
+    <h1>{mod.frontmatter.title}</h1>
+    <p>{mod.frontmatter.date}</p>
+    <Body />
+  </article>
+</Layout>

@@ -1,0 +1,660 @@
+---
+import { client } from '../../lib/active.js'
+import Sphere from './Sphere.astro'
+
+const telefon = client.phone.replace(/\s/g, '')
+const karuzela = [
+  '/images/aura/carousel-1.jpg',
+  '/images/aura/carousel-2.jpg',
+  '/images/aura/carousel-3.jpg',
+  '/images/aura/carousel-4.jpg',
+  '/images/aura/carousel-5.jpg',
+  '/images/aura/carousel-6.jpg',
+]
+---
+
+<style is:inline>
+  .au-stage {
+    position: relative;
+    height: 280vh;
+  }
+  .au-stage-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: transparent;
+  }
+  .au-letter {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .au-stage-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    align-content: space-between;
+    padding: 7rem 0 2.5rem;
+    pointer-events: none;
+  }
+  .au-kicker {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--au-blue);
+    margin-bottom: 1rem;
+  }
+  .au-stage h1 {
+    font-size: clamp(2.4rem, 6vw, 4.8rem);
+    max-width: 12ch;
+    color: #fff;
+  }
+  .au-stage-lead {
+    margin-top: 1.25rem;
+    max-width: 34ch;
+    font-size: 1.05rem;
+    color: color-mix(in srgb, #fff 70%, transparent);
+  }
+  .au-scroll-hint {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, #fff 45%, transparent);
+  }
+  .au-stage-fade {
+    position: absolute;
+    inset: auto 0 0;
+    height: 45%;
+    background: linear-gradient(
+      to top,
+      #050508 0%,
+      color-mix(in srgb, #050508 85%, transparent) 40%,
+      transparent 100%
+    );
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s linear;
+  }
+  .au-watermark-eye {
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(10%, 8%) scale(0.75);
+    color: var(--au-blue);
+  }
+  .au-watermark-eye svg {
+    width: clamp(280px, 48vw, 640px);
+    height: auto;
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55))
+      drop-shadow(0 0 36px rgba(59, 130, 246, 0.45))
+      drop-shadow(0 0 80px rgba(124, 58, 237, 0.25));
+  }
+  .au-karuzela-sekcja {
+    position: relative;
+    overflow: hidden;
+    padding: 2.5rem 0 3.5rem;
+    border-top: 1px solid var(--au-line);
+    border-bottom: 1px solid var(--au-line);
+  }
+  .au-karuzela-copy {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 2rem;
+  }
+  .au-karuzela-copy p {
+    margin-bottom: 0.5rem;
+  }
+  .au-karuzela-wrap {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    opacity: 0.86;
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 10%,
+      black 90%,
+      transparent
+    );
+  }
+  .au-karuzela {
+    display: flex;
+    gap: 1.25rem;
+    width: max-content;
+    align-items: center;
+  }
+  .au-slide {
+    position: relative;
+    width: clamp(11rem, 18vw, 16rem);
+    aspect-ratio: 1.18 / 1;
+    overflow: hidden;
+    background: color-mix(in srgb, #fff 8%, transparent);
+    border: 1px solid color-mix(in srgb, #fff 12%, transparent);
+    box-shadow: 0 1.25rem 3rem color-mix(in srgb, #000 45%, transparent);
+    transform: rotate(var(--rot, 0deg));
+  }
+  .au-slide:nth-child(odd) {
+    transform: translateY(1.5rem) rotate(var(--rot, 0deg));
+  }
+  .au-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.9) contrast(1.02) brightness(0.82);
+  }
+  .au-slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 45%),
+      radial-gradient(circle at 20% 20%, rgba(56, 130, 246, 0.15), transparent 45%);
+  }
+
+  .au-content {
+    position: relative;
+    z-index: 5;
+    background: color-mix(in srgb, #050508 38%, transparent);
+  }
+  .au-content > .au-sekcja:first-child {
+    opacity: 0;
+    transform: translateY(3rem);
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s ease-out;
+  }
+  .au-content > .au-sekcja:first-child.au-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .au-sekcja {
+    padding: 6rem 0;
+    border-top: 1px solid var(--au-line);
+  }
+  .au-label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--au-blue);
+    margin-bottom: 1rem;
+  }
+  .au-sekcja h2 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    margin-bottom: 1.25rem;
+    max-width: 14ch;
+  }
+  .au-sekcja > .au-srodek > p {
+    max-width: 48ch;
+    margin-bottom: 2.5rem;
+    font-size: 1.1rem;
+  }
+  .au-uslugi {
+    display: grid;
+    gap: 0;
+  }
+  .au-usluga {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.6rem 0;
+    border-top: 1px solid var(--au-line);
+  }
+  @media (min-width: 64rem) {
+    .au-usluga {
+      grid-template-columns: 1.1fr 1.4fr auto;
+      gap: 2rem;
+      align-items: baseline;
+    }
+  }
+  .au-usluga:last-child {
+    border-bottom: 1px solid var(--au-line);
+  }
+  .au-usluga h3 {
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  }
+  .au-usluga p {
+    max-width: 42ch;
+  }
+  .au-cena {
+    color: var(--au-paper);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .au-prace {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .au-prace {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+  }
+  .au-praca {
+    padding: 1.5rem;
+    border: 1px solid var(--au-line);
+    min-height: 12rem;
+    display: grid;
+    align-content: end;
+    background: color-mix(in srgb, #050508 35%, transparent);
+  }
+  .au-praca-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--au-blue);
+    margin-bottom: 0.65rem;
+  }
+  .au-praca h3 {
+    font-size: 1.45rem;
+    margin-bottom: 0.5rem;
+  }
+  .au-cta {
+    text-align: center;
+    padding: 7rem 0;
+  }
+  .au-cta h2 {
+    margin-inline: auto;
+    margin-bottom: 1rem;
+  }
+  .au-cta p {
+    margin-inline: auto;
+    margin-bottom: 1.75rem;
+    max-width: 36ch;
+  }
+  .au-kula-pas {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 3.5rem 0 2rem;
+    pointer-events: none;
+    z-index: 2;
+  }
+</style>
+
+<section class="au-stage" id="au-stage" data-au-stage>
+  <div class="au-stage-sticky">
+    <canvas class="au-letter" id="au-letter" aria-hidden="true"></canvas>
+    <div class="au-stage-ui">
+      <div class="au-srodek">
+        <p class="au-kicker">{client.tagline}</p>
+        <h1>{client.subtitle}</h1>
+        <p class="au-stage-lead">
+          Rusz kursorem — atrament w wodzie. Scroll — wlatujesz w literę A.
+        </p>
+      </div>
+      <div class="au-srodek">
+        <p class="au-scroll-hint">Scroll</p>
+      </div>
+    </div>
+    <div class="au-stage-fade" id="au-stage-fade"></div>
+  </div>
+</section>
+
+<div class="au-watermark-eye" id="au-watermark-eye" aria-hidden="true">
+  <svg viewBox="0 0 280 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="eye-core" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#e0f2fe"></stop>
+        <stop offset="35%" stop-color="#22d3ee"></stop>
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="eye-line" x1="10" y1="100" x2="270" y2="100">
+        <stop offset="0%" stop-color="#38bdf8"></stop>
+        <stop offset="50%" stop-color="#60a5fa"></stop>
+        <stop offset="100%" stop-color="#818cf8"></stop>
+      </linearGradient>
+      <pattern id="eye-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+        <path
+          d="M 10 0 L 0 0 0 10"
+          fill="none"
+          stroke="#67e8f9"
+          stroke-width="0.35"
+          opacity="0.45"></path>
+      </pattern>
+      <clipPath id="eye-grid-clip">
+        <circle cx="140" cy="100" r="92"></circle>
+      </clipPath>
+      <filter id="ring-glow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="2.4" result="blur"></feGaussianBlur>
+        <feMerge>
+          <feMergeNode in="blur"></feMergeNode>
+          <feMergeNode in="SourceGraphic"></feMergeNode>
+        </feMerge>
+      </filter>
+    </defs>
+
+    <!-- Cieniutka siatka HUD -->
+    <g clip-path="url(#eye-grid-clip)" opacity="0.55">
+      <rect x="48" y="8" width="184" height="184" fill="url(#eye-grid)"></rect>
+    </g>
+
+    <!-- Podświetlenie okręgów (rozmyty glow) -->
+    <g filter="url(#ring-glow)" opacity="0.7">
+      <circle cx="140" cy="100" r="86" stroke="#a78bfa" stroke-width="4" opacity="0.35"
+      ></circle>
+      <circle cx="140" cy="100" r="70" stroke="#60a5fa" stroke-width="5" opacity="0.4"
+      ></circle>
+      <circle cx="140" cy="100" r="58" stroke="#22d3ee" stroke-width="3.5" opacity="0.35"
+      ></circle>
+      <circle cx="140" cy="100" r="28" stroke="#7dd3fc" stroke-width="6" opacity="0.5"
+      ></circle>
+    </g>
+
+    <!-- HUD: fioletowe pierścienie -->
+    <circle cx="140" cy="100" r="86" stroke="#7c3aed" stroke-width="1.2" opacity="0.45"
+    ></circle>
+    <circle
+      cx="140"
+      cy="100"
+      r="78"
+      stroke="#6366f1"
+      stroke-width="0.8"
+      stroke-dasharray="3 7"
+      opacity="0.55"></circle>
+    <circle
+      cx="140"
+      cy="100"
+      r="70"
+      stroke="#3b82f6"
+      stroke-width="2.2"
+      stroke-dasharray="28 18"
+      stroke-linecap="round"
+      opacity="0.7"></circle>
+    <circle cx="140" cy="100" r="58" stroke="#38bdf8" stroke-width="1" opacity="0.55"
+    ></circle>
+
+    <!-- Poziome smugi z narożników -->
+    <line
+      x1="4"
+      y1="100"
+      x2="48"
+      y2="100"
+      stroke="#e0f2fe"
+      stroke-width="1.4"
+      opacity="0.7"></line>
+    <line
+      x1="232"
+      y1="100"
+      x2="276"
+      y2="100"
+      stroke="#e0f2fe"
+      stroke-width="1.4"
+      opacity="0.7"></line>
+
+    <!-- Migdał oka -->
+    <path
+      d="M48 100 Q140 52 232 100 Q140 148 48 100Z"
+      stroke="url(#eye-line)"
+      stroke-width="2.4"
+      fill="none"></path>
+    <path
+      d="M62 100 Q140 62 218 100 Q140 138 62 100Z"
+      stroke="#67e8f9"
+      stroke-width="1"
+      opacity="0.55"
+      fill="none"></path>
+
+    <!-- Soczewka / tęczówka -->
+    <circle cx="140" cy="100" r="28" fill="url(#eye-core)" opacity="0.85"></circle>
+    <circle
+      cx="140"
+      cy="100"
+      r="28"
+      stroke="#7dd3fc"
+      stroke-width="1.6"
+      filter="url(#ring-glow)"></circle>
+    <circle cx="140" cy="100" r="20" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"
+    ></circle>
+    <circle cx="140" cy="100" r="12" stroke="#e0f2fe" stroke-width="1.4"></circle>
+    <polygon
+      points="140,91 147,95.5 147,104.5 140,109 133,104.5 133,95.5"
+      fill="#e0f2fe"
+      opacity="0.95"></polygon>
+
+    <!-- Błyski -->
+    <circle cx="196" cy="58" r="2.2" fill="#c4b5fd"></circle>
+    <circle cx="214" cy="128" r="1.6" fill="#a5b4fc"></circle>
+    <circle cx="78" cy="64" r="1.8" fill="#67e8f9"></circle>
+    <circle cx="70" cy="136" r="1.4" fill="#818cf8"></circle>
+  </svg>
+</div>
+
+<div class="au-content">
+  <section class="au-sekcja" id="oferta">
+    <div class="au-srodek">
+      <span class="au-label">Oferta</span>
+      <h2>YouTube, rolki, social</h2>
+      <p>
+        Produkujemy content pod odkrywanie i retencję — od pomysłu, przez plan zdjęciowy,
+        po publikację i raport.
+      </p>
+      <div class="au-uslugi">
+        {
+          client.services.map((u) => (
+            <article class="au-usluga">
+              <h3>{u.name}</h3>
+              <p>{u.description}</p>
+              {u.price && <span class="au-cena">{u.price}</span>}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="au-karuzela-sekcja" aria-label="Karuzela inspiracji">
+    <div class="au-srodek au-karuzela-copy">
+      <span class="au-label">Ruch i obraz</span>
+      <h2>Karuzela form contentowych</h2>
+      <p>Żywy pas kadrów pod YouTube, reels, kampanie i kulisy produkcji.</p>
+    </div>
+    <div class="au-karuzela-wrap" aria-hidden="true">
+      <div class="au-karuzela" id="au-karuzela">
+        {
+          [...karuzela, ...karuzela, ...karuzela].map((src, i) => (
+            <figure
+              class="au-slide"
+              style={`--rot:${(i % 2 === 0 ? -1 : 1) * (1 + (i % 3))}deg`}
+            >
+              <img src={src} alt="" loading="lazy" />
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    client.specialtyItems.length > 0 && (
+      <section class="au-sekcja" id="prace">
+        <div class="au-srodek">
+          <span class="au-label">Prace</span>
+          <h2>Wybrane formaty</h2>
+          <div class="au-prace">
+            {client.specialtyItems.map((p) => (
+              <article class="au-praca">
+                {p.extra && <p class="au-praca-tag">{p.extra}</p>}
+                <h3>{p.name}</h3>
+                <p>{p.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <div class="au-kula-pas" aria-hidden="true">
+    <Sphere rozmiar="lg" />
+  </div>
+
+  <section class="au-sekcja" id="o-nas">
+    <div class="au-srodek">
+      <span class="au-label">Studio</span>
+      <h2>Aura</h2>
+      <p>{client.about}</p>
+    </div>
+  </section>
+
+  <section class="au-sekcja au-cta" id="kontakt">
+    <div class="au-srodek">
+      <span class="au-label">Kontakt</span>
+      <h2>Zróbmy content, który się kręci</h2>
+      <p>Krótki brief, jasny plan produkcji, pierwsze materiały w terminie.</p>
+      <a class="au-przycisk" href={`mailto:${client.email}`}>Napisz: {client.email}</a>
+      <p style="margin-top:1rem">
+        <a href={`tel:${telefon}`}>{client.phone}</a>
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { createLetterScene } from './letter.js'
+  import Lenis from 'lenis'
+  import gsap from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+  gsap.registerPlugin(ScrollTrigger)
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const letterCanvas = document.getElementById('au-letter')
+  const fade = document.getElementById('au-stage-fade')
+  const stage = document.getElementById('au-stage')
+  const eye = document.getElementById('au-watermark-eye')
+  const carousel = document.getElementById('au-karuzela')
+
+  let lenis = null
+  if (!reduce) {
+    lenis = new Lenis({
+      duration: 1.1,
+      smoothWheel: true,
+    })
+    lenis.on('scroll', ScrollTrigger.update)
+    gsap.ticker.add((t) => lenis.raf(t * 1000))
+    gsap.ticker.lagSmoothing(0)
+  }
+
+  let letter = null
+
+  async function boot() {
+    if (!letterCanvas) return
+    try {
+      letter = await createLetterScene(letterCanvas)
+    } catch (err) {
+      console.warn('Litera A:', err)
+      return
+    }
+
+    window.addEventListener(
+      'resize',
+      () => {
+        letter?.resize()
+      },
+      { passive: true },
+    )
+
+    if (!reduce && stage) {
+      const firstSection = document.querySelector('.au-content > .au-sekcja:first-child')
+
+      ScrollTrigger.create({
+        trigger: stage,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.35,
+        onUpdate: (self) => {
+          const p = self.progress
+          letter.setProgress(p)
+          // Fade: pojawia się od 50% scrollu, od 75% bardzo mocny
+          const fadeVal = p < 0.5 ? 0 : Math.min(1, (p - 0.5) * 3)
+          if (fade) fade.style.opacity = String(fadeVal)
+          // Litera canvas gaśnie na końcu
+          if (letterCanvas)
+            letterCanvas.style.opacity = String(1 - Math.max(0, (p - 0.85) * 6.67))
+          // Wjazd pierwszej sekcji
+          if (firstSection && p > 0.8) firstSection.classList.add('au-visible')
+        },
+      })
+
+      if (eye) {
+        // Pojawia się przy przejściu, leci w prawo-dół i z każdym scrollem jest coraz bledsze
+        ScrollTrigger.create({
+          trigger: stage,
+          start: 'top top',
+          end: 'bottom+=40% top',
+          scrub: 1.05,
+          onUpdate: (self) => {
+            const p = self.progress
+            let opacity = 0
+            let scale = 0.8
+            let tx = 12
+            let ty = 10
+            if (p >= 0.42 && p < 0.55) {
+              const t = (p - 0.42) / 0.13
+              const e = t * t * (3 - 2 * t)
+              opacity = e * 0.78
+              scale = 0.8 + e * 0.2
+              tx = 12 + e * 14
+              ty = 10 + e * 8
+            } else if (p >= 0.55) {
+              // ciągłe blednięcie aż do pełnej przezroczystości
+              const t = (p - 0.55) / 0.45
+              opacity = 0.78 * (1 - t)
+              scale = 1 + t * 0.18
+              tx = 26 + t * 68
+              ty = 18 + t * 52
+            }
+            eye.style.opacity = String(Math.max(0, opacity))
+            eye.style.transform = `translate(${tx}%, ${ty}%) scale(${scale})`
+          },
+        })
+      }
+    }
+
+    if (!reduce && carousel) {
+      const loopDistance = carousel.scrollWidth / 3
+      gsap.to(carousel, {
+        x: -loopDistance,
+        duration: 30,
+        ease: 'none',
+        repeat: -1,
+      })
+
+      gsap.to(carousel, {
+        xPercent: -10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: carousel.closest('.au-karuzela-sekcja'),
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.8,
+        },
+      })
+    }
+
+    function loop(t) {
+      letter?.frame(t)
+      requestAnimationFrame(loop)
+    }
+    requestAnimationFrame(loop)
+  }
+
+  boot()
+</script>

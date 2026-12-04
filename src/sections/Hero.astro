@@ -1,0 +1,55 @@
+---
+import { client, clientId } from '../lib/active.js'
+const telefon = client.phone.replace(/\s/g, '')
+const heroImage = client.heroImage.trim()
+const maZdjecie = heroImage !== ''
+const maPozycje = client.specialtyItems.length > 0
+---
+
+<section class:list={['hero', { 'hero--zdjecie': maZdjecie }]}>
+  {
+    maZdjecie && (
+      <img
+        class="hero-zdjecie"
+        src={`/images/${clientId}/${heroImage}`}
+        alt=""
+        width="1600"
+        height="900"
+      />
+    )
+  }
+  {maZdjecie && <div class="hero-nakladka" />}
+  <div class="srodek hero-tresc">
+    <h1>{client.tagline}</h1>
+    {client.subtitle && <p class="hero-podhaslo">{client.subtitle}</p>}
+    <div class="hero-cta">
+      <a class="przycisk" href={`tel:${telefon}`}>
+        Zadzwoń: {client.phone}
+      </a>
+      {
+        maPozycje && (
+          <a class="przycisk przycisk-obrys" href="/branzowa/">
+            Zobacz {client.specialty.toLowerCase()}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+{
+  maPozycje && (
+    <section class="pasek-grafiku">
+      <div class="srodek">
+        <ul class="pasek-grafiku-lista">
+          {client.specialtyItems.map((p) => (
+            <li>
+              <span class="pasek-grafiku-nazwa">{p.name}</span>
+              {p.extra && <span class="pasek-grafiku-termin">{p.extra}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

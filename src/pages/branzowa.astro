@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { client } from '../lib/active.js'
+import { pickView } from '../templates/registry.js'
+
+const Specialty = pickView('specialty', client.template)
+const title = client.specialty
+const hasItems = client.specialtyItems.length > 0
+---
+
+<Layout title={title}>
+  {
+    Specialty ? (
+      <Specialty />
+    ) : (
+      <div class="srodek tresc-strony">
+        <h1>{title}</h1>
+        {hasItems && (
+          <ul class="pozycje">
+            {client.specialtyItems.map((p) => (
+              <li>
+                <h2>{p.name}</h2>
+                <p>{p.description}</p>
+                <p class="dodatkowe">{p.extra}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )
+  }
+</Layout>

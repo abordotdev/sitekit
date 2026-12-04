@@ -1,0 +1,611 @@
+---
+import { client, clientId } from '../../lib/active.js'
+import { buildMenu } from '../../lib/menu.js'
+import { cssVariables } from '../../lib/theme.js'
+
+const { title } = Astro.props
+const menu = buildMenu(client)
+const telefonBezSpacji = client.phone.replace(/\s/g, '')
+const pageTitle = `${title} — ${client.name}`
+const pageDescription = client.pageDescription || client.subtitle || client.tagline
+
+function escXml(wartosc) {
+  return String(wartosc)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+function buildFallbackFavicon(client) {
+  const litera = (client.name.trim().charAt(0) || '?').toUpperCase()
+  const pierwszyKroj = client.fonts.headings
+    .split(',')[0]
+    .trim()
+    .replace(/^["']|["']$/g, '')
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+    `<rect width="64" height="64" rx="14" fill="${escXml(client.colors.primary)}"/>` +
+    `<text x="32" y="45" text-anchor="middle" font-family="${escXml(pierwszyKroj)}" ` +
+    `font-size="34" fill="${escXml(client.colors.background)}">${escXml(litera)}</text>` +
+    `</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+const faviconAwaryjny = client.favicon ? '' : buildFallbackFavicon(client)
+---
+
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    {client.demo && <meta name="robots" content="noindex, nofollow" />}
+    {
+      client.favicon ? (
+        <link rel="icon" href={`/images/${clientId}/${client.favicon}`} />
+      ) : (
+        <link rel="icon" href={faviconAwaryjny} />
+      )
+    }
+    <style is:inline set:html={cssVariables(client)}></style>
+    <style is:inline>
+      :root {
+        --wf-czarny: var(--color-background);
+        --wf-bialy: var(--color-text);
+        --wf-fiolet: var(--color-primary);
+        --wf-cyjan: var(--color-accent);
+        --wf-szary: color-mix(in srgb, var(--color-text) 65%, var(--color-background));
+        --wf-panel: color-mix(in srgb, var(--color-text) 6%, var(--color-background));
+        --wf-szklo: color-mix(in srgb, var(--color-text) 5%, transparent);
+        --wf-promien: 1.25rem;
+        --wf-promien-maly: 0.75rem;
+        --wf-cien: 0 1rem 2.5rem color-mix(in srgb, #000 35%, transparent);
+        --wf-cien-glow: 0 0 2rem color-mix(in srgb, var(--color-accent) 40%, transparent);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--wf-czarny);
+        color: var(--wf-bialy);
+        font-family: var(--font-body);
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-headings);
+        margin: 0 0 1rem;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      h1 {
+        font-size: clamp(2.8rem, 6vw, 5.5rem);
+      }
+      h2 {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+      }
+      h3 {
+        font-size: clamp(1.25rem, 2vw, 1.5rem);
+      }
+      p {
+        margin: 0 0 1rem;
+        max-width: 60ch;
+        color: var(--wf-szary);
+      }
+      a {
+        color: var(--wf-cyjan);
+        text-decoration: none;
+      }
+
+      .wf-srodek {
+        width: min(90%, 75rem);
+        margin: 0 auto;
+      }
+
+      /* ===== HEADER ===== */
+      .wf-header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 100;
+        padding-block: 1rem;
+        transition:
+          background 0.3s ease,
+          backdrop-filter 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      .wf-header.scrolled {
+        background: var(--wf-szklo);
+        backdrop-filter: blur(1rem);
+        -webkit-backdrop-filter: blur(1rem);
+        box-shadow: 0 0.25rem 1.5rem color-mix(in srgb, #000 40%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+      }
+      .wf-header .wf-srodek {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+      .wf-logo {
+        font-family: var(--font-headings);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--wf-bialy);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .wf-logo::before {
+        content: '</>';
+        color: var(--wf-cyjan);
+        font-size: 1rem;
+        font-weight: 800;
+      }
+      .wf-nav {
+        display: none;
+        gap: 2rem;
+        align-items: center;
+      }
+      @media (min-width: 64rem) {
+        .wf-nav {
+          display: flex;
+        }
+      }
+      .wf-nav a {
+        color: var(--wf-bialy);
+        font-size: 0.95rem;
+        font-weight: 500;
+        position: relative;
+        transition: color 0.2s ease;
+      }
+      .wf-nav a::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -0.25rem;
+        width: 0;
+        height: 2px;
+        background: var(--wf-cyjan);
+        transition: width 0.25s ease;
+      }
+      .wf-nav a:hover {
+        color: var(--wf-cyjan);
+      }
+      .wf-nav a:hover::after {
+        width: 100%;
+      }
+      .wf-cta-maly {
+        display: none;
+        padding: 0.65rem 1.25rem;
+        border: 1px solid var(--wf-cyjan);
+        border-radius: 999px;
+        color: var(--wf-cyjan);
+        font-weight: 600;
+        font-size: 0.9rem;
+        background: transparent;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      @media (min-width: 48rem) {
+        .wf-cta-maly {
+          display: inline-block;
+        }
+      }
+      .wf-cta-maly:hover {
+        background: var(--wf-cyjan);
+        color: var(--wf-czarny);
+        box-shadow: var(--wf-cien-glow);
+      }
+      .wf-hamburger {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0.5rem;
+      }
+      .wf-hamburger span {
+        display: block;
+        width: 26px;
+        height: 2px;
+        background: var(--wf-bialy);
+        transition:
+          transform 0.25s ease,
+          opacity 0.25s ease;
+      }
+      .wf-hamburger.active span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+      }
+      .wf-hamburger.active span:nth-child(2) {
+        opacity: 0;
+      }
+      .wf-hamburger.active span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+      }
+      @media (min-width: 64rem) {
+        .wf-hamburger {
+          display: none;
+        }
+      }
+
+      .wf-mobile-menu {
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        background: var(--wf-czarny);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        transform: translateX(100%);
+        transition: transform 0.35s ease;
+      }
+      .wf-mobile-menu.active {
+        transform: translateX(0);
+      }
+      .wf-mobile-menu a {
+        font-family: var(--font-headings);
+        font-size: 1.75rem;
+        color: var(--wf-bialy);
+      }
+
+      /* ===== PRZYCISKI ===== */
+      .wf-przycisk {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 2rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 1rem;
+        background: var(--wf-fiolet);
+        color: var(--wf-bialy);
+        border: 1px solid var(--wf-fiolet);
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .wf-przycisk:hover {
+        transform: translateY(-0.15rem);
+        box-shadow: 0 0 2rem color-mix(in srgb, var(--wf-fiolet) 45%, transparent);
+      }
+      .wf-przycisk-obrys {
+        background: transparent;
+        color: var(--wf-bialy);
+        border-color: color-mix(in srgb, var(--wf-bialy) 35%, transparent);
+      }
+      .wf-przycisk-obrys:hover {
+        border-color: var(--wf-cyjan);
+        color: var(--wf-cyjan);
+        box-shadow: none;
+      }
+
+      /* ===== FOOTER ===== */
+      .wf-footer {
+        padding-block: 4rem 2rem;
+        border-top: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+      }
+      .wf-footer-grid {
+        display: grid;
+        gap: 2.5rem;
+        margin-bottom: 3rem;
+      }
+      @media (min-width: 48rem) {
+        .wf-footer-grid {
+          grid-template-columns: 2fr 1fr 1fr;
+        }
+      }
+      .wf-footer strong {
+        color: var(--wf-bialy);
+        font-size: 1.25rem;
+      }
+      .wf-footer a {
+        color: var(--wf-szary);
+        display: block;
+        margin-top: 0.5rem;
+      }
+      .wf-footer a:hover {
+        color: var(--wf-cyjan);
+      }
+      .wf-footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 2rem;
+        border-top: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+        font-size: 0.875rem;
+        color: var(--wf-szary);
+      }
+
+      /* ===== MODAL ===== */
+      .wf-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: color-mix(in srgb, #000 75%, transparent);
+        backdrop-filter: blur(0.5rem);
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.3s ease,
+          visibility 0.3s ease;
+      }
+      .wf-modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+      .wf-modal {
+        width: min(100%, 32rem);
+        background: color-mix(in srgb, var(--wf-czarny) 92%, var(--wf-bialy));
+        border: 1px solid color-mix(in srgb, var(--wf-bialy) 12%, transparent);
+        border-radius: var(--wf-promien);
+        padding: 2rem;
+        box-shadow: var(--wf-cien);
+        transform: translateY(1rem);
+        transition: transform 0.3s ease;
+      }
+      .wf-modal-overlay.active .wf-modal {
+        transform: translateY(0);
+      }
+      .wf-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+      .wf-modal h2 {
+        font-size: 1.75rem;
+        margin: 0;
+      }
+      .wf-modal-zamknij {
+        background: none;
+        border: none;
+        color: var(--wf-szary);
+        font-size: 1.5rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .wf-formularz {
+        display: grid;
+        gap: 1rem;
+      }
+      .wf-formularz label {
+        display: grid;
+        gap: 0.35rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--wf-bialy);
+      }
+      .wf-formularz input,
+      .wf-formularz textarea {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border-radius: var(--wf-promien-maly);
+        border: 1px solid color-mix(in srgb, var(--wf-bialy) 15%, transparent);
+        background: var(--wf-czarny);
+        color: var(--wf-bialy);
+        font-family: inherit;
+        font-size: 1rem;
+      }
+      .wf-formularz input:focus,
+      .wf-formularz textarea:focus {
+        outline: 2px solid var(--wf-cyjan);
+        outline-offset: 2px;
+      }
+      .wf-formularz button {
+        justify-self: start;
+        margin-top: 0.5rem;
+      }
+
+      /* ===== ANIMACJE ===== */
+      @media (prefers-reduced-motion: no-preference) {
+        .wf-reveal {
+          opacity: 0;
+          transform: translateY(2rem);
+          transition:
+            opacity 0.7s ease,
+            transform 0.7s ease;
+        }
+        .wf-reveal.visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wf-header" id="wf-header">
+      <div class="wf-srodek">
+        <a class="wf-logo" href="/">{client.name}</a>
+        <nav class="wf-nav">
+          {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+        </nav>
+        <button class="wf-cta-maly" data-wf-modal-open>Darmowa wycena</button>
+        <button class="wf-hamburger" id="wf-hamburger" aria-label="Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="wf-mobile-menu" id="wf-mobile-menu">
+      {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+      <button class="wf-przycisk" data-wf-modal-open>Darmowa wycena</button>
+    </div>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="wf-footer">
+      <div class="wf-srodek">
+        <div class="wf-footer-grid">
+          <div>
+            <strong>{client.name}</strong>
+            <p>{client.about}</p>
+          </div>
+          <div>
+            <strong>Kontakt</strong>
+            <a href={`tel:${telefonBezSpacji}`}>{client.phone}</a>
+            <a href={`mailto:${client.email}`}>{client.email}</a>
+            <p>{client.address}</p>
+          </div>
+          <div>
+            <strong>Menu</strong>
+            {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+          </div>
+        </div>
+        <div class="wf-footer-bottom">
+          <span>© {new Date().getFullYear()} {client.name}</span>
+          {client.demo && <span>Strona demonstracyjna.</span>}
+        </div>
+      </div>
+    </footer>
+
+    <div class="wf-modal-overlay" id="wf-modal-overlay">
+      <div class="wf-modal">
+        <div class="wf-modal-header">
+          <h2>Darmowa wycena</h2>
+          <button class="wf-modal-zamknij" data-wf-modal-close aria-label="Zamknij"
+            >×</button
+          >
+        </div>
+        <form
+          class="wf-formularz"
+          action="https://api.web3forms.com/submit"
+          method="POST"
+        >
+          <input type="hidden" name="access_key" value={client.formKey} />
+          <input
+            type="hidden"
+            name="subject"
+            value={`Wiadomość ze strony ${client.name}`}
+          />
+          {
+            client.siteUrl && (
+              <input
+                type="hidden"
+                name="redirect"
+                value={`${client.siteUrl}/dziekujemy/`}
+              />
+            )
+          }
+          <input
+            type="checkbox"
+            name="botcheck"
+            style="display:none"
+            tabindex="-1"
+            autocomplete="off"
+          />
+          <label>
+            Imię i nazwisko
+            <input type="text" name="name" required />
+          </label>
+          <label>
+            Adres e-mail
+            <input type="email" name="email" required />
+          </label>
+          <label>
+            Opis projektu
+            <textarea name="message" rows="4" required></textarea>
+          </label>
+          <button type="submit" class="wf-przycisk">Wyślij wiadomość</button>
+        </form>
+      </div>
+    </div>
+
+    <script is:inline>
+      ;(function () {
+        const header = document.getElementById('wf-header')
+        const hamburger = document.getElementById('wf-hamburger')
+        const mobileMenu = document.getElementById('wf-mobile-menu')
+        const modalOverlay = document.getElementById('wf-modal-overlay')
+        const openBtns = document.querySelectorAll('[data-wf-modal-open]')
+        const closeBtns = document.querySelectorAll('[data-wf-modal-close]')
+
+        // Sticky header effect
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (window.scrollY > 40) header.classList.add('scrolled')
+            else header.classList.remove('scrolled')
+          },
+          { passive: true },
+        )
+
+        // Mobile menu
+        hamburger.addEventListener('click', () => {
+          hamburger.classList.toggle('active')
+          mobileMenu.classList.toggle('active')
+        })
+        mobileMenu.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => {
+            hamburger.classList.remove('active')
+            mobileMenu.classList.remove('active')
+          })
+        })
+
+        // Modal
+        function openModal() {
+          modalOverlay.classList.add('active')
+          document.body.style.overflow = 'hidden'
+        }
+        function closeModal() {
+          modalOverlay.classList.remove('active')
+          document.body.style.overflow = ''
+        }
+        openBtns.forEach((b) => b.addEventListener('click', openModal))
+        closeBtns.forEach((b) => b.addEventListener('click', closeModal))
+        modalOverlay.addEventListener('click', (e) => {
+          if (e.target === modalOverlay) closeModal()
+        })
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal()
+        })
+
+        // Scroll reveal
+        const reveals = document.querySelectorAll('.wf-reveal')
+        if (reveals.length && 'IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('visible')
+                  observer.unobserve(entry.target)
+                }
+              })
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -50px 0px' },
+          )
+          reveals.forEach((el) => observer.observe(el))
+        } else {
+          reveals.forEach((el) => el.classList.add('visible'))
+        }
+      })()
+    </script>
+  </body>
+</html>

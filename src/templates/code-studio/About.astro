@@ -1,0 +1,128 @@
+---
+import { client } from '../../lib/active.js'
+
+const oNas = (client.about || '').trim()
+const quote = client.reviews.at(-1)
+---
+
+<style is:inline>
+  .wf-podstrona {
+    padding-block: 8rem 5rem;
+  }
+  .wf-podstrona-eyebrow {
+    display: block;
+    color: var(--wf-cyjan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .wf-podstrona h1 {
+    font-size: clamp(2.2rem, 5vw, 3.75rem);
+    max-width: min(100%, 18ch);
+    margin-bottom: 1rem;
+    line-height: 1.15;
+    padding-bottom: 0.12em;
+    overflow: visible;
+    background: linear-gradient(135deg, var(--wf-bialy) 0%, var(--wf-cyjan) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .wf-onas-siatka {
+    display: grid;
+    gap: 3rem;
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 56rem) {
+    .wf-onas-siatka {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: start;
+    }
+  }
+  .wf-onas-tekst p {
+    font-size: 1.15rem;
+    max-width: 55ch;
+    line-height: 1.7;
+  }
+  .wf-onas-cytat {
+    margin: 2rem 0 0;
+    padding: 1.75rem;
+    border-radius: var(--wf-promien);
+    background: color-mix(in srgb, var(--wf-fiolet) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 10%, transparent);
+  }
+  .wf-onas-cytat p {
+    color: var(--wf-bialy);
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+  .wf-onas-cytat footer {
+    color: var(--wf-cyjan);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .wf-onas-panel {
+    padding: 2rem;
+    border-radius: var(--wf-promien);
+    background: color-mix(in srgb, var(--wf-bialy) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+  }
+  .wf-onas-panel h2 {
+    font-size: 1.35rem;
+    color: var(--wf-bialy);
+    margin-bottom: 1.25rem;
+  }
+  .wf-onas-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .wf-onas-lista li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    color: var(--wf-szary);
+  }
+  .wf-onas-lista li::before {
+    content: '▸';
+    color: var(--wf-cyjan);
+    font-weight: 700;
+  }
+</style>
+
+<section class="wf-podstrona">
+  <div class="wf-srodek">
+    <div class="wf-reveal">
+      <span class="wf-podstrona-eyebrow">O nas</span>
+      <h1>Ludzie za kodem</h1>
+    </div>
+
+    <div class="wf-onas-siatka">
+      <div class="wf-onas-tekst wf-reveal">
+        {oNas !== '' && <p>{oNas}</p>}
+        {
+          quote && (
+            <blockquote class="wf-onas-cytat">
+              <p>"{quote.text}"</p>
+              <footer>— {quote.author}</footer>
+            </blockquote>
+          )
+        }
+      </div>
+
+      <aside class="wf-onas-panel wf-reveal">
+        <h2>Jak pracujemy</h2>
+        <ul class="wf-onas-lista">
+          <li>Jedna osoba kontaktowa przez cały projekt</li>
+          <li>Stałe kamienie milowe i terminy na piśmie</li>
+          <li>Kod bez zbędnych zależności u odwiedzającego</li>
+          <li>Szkolenie z obsługi strony przy oddaniu</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>

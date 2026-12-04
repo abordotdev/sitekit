@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { client, clientId } from '../lib/active.js'
+import { pickView } from '../templates/registry.js'
+
+const About = pickView('about', client.template)
+const about = client.about.trim()
+const aboutImage = client.aboutImage.trim()
+const quote = client.reviews.at(-1)
+---
+
+<Layout title="O nas">
+  {
+    About ? (
+      <About />
+    ) : (
+      <div class="srodek tresc-strony">
+        <h1>O nas</h1>
+        {about !== '' && (
+          <div class="onas">
+            {aboutImage !== '' && (
+              <img
+                class="onas-zdjecie"
+                src={`/images/${clientId}/${aboutImage}`}
+                alt={client.name}
+                width="800"
+                height="600"
+              />
+            )}
+            <div class="onas-tekst">
+              <p>{about}</p>
+              {quote && (
+                <blockquote class="onas-cytat">
+                  <p>{quote.text}</p>
+                  <footer>{quote.author}</footer>
+                </blockquote>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+</Layout>

@@ -1,0 +1,100 @@
+---
+import { client, clientId } from '../../lib/active.js'
+
+const maUslugi = client.services.length > 0
+const miniatury = [
+  'okno-swiatlo.jpg',
+  'fasada-nowoczesna.jpg',
+  'detal-rama.jpg',
+  'taras-szyby.jpg',
+]
+const sciezka = (plik) => `/images/${clientId}/${plik}`
+---
+
+<style is:inline>
+  .hl-oferta-lista {
+    display: grid;
+    gap: 0;
+    max-width: 44rem;
+  }
+  .hl-oferta-lista li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 0.85rem 1.1rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--hl-atrament) 9%, transparent);
+    align-items: start;
+  }
+  @media (min-width: 560px) {
+    .hl-oferta-lista li {
+      grid-template-columns: 5.5rem 1fr;
+      gap: 1rem 1.35rem;
+    }
+  }
+  .hl-oferta-foto {
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--hl-atrament) 6%, var(--hl-tlo));
+  }
+  .hl-oferta-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hl-oferta-lista h2 {
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    margin: 0 0 0.35rem;
+  }
+  .hl-oferta-lista p {
+    margin: 0;
+  }
+  .hl-oferta-lista .cena {
+    display: block;
+    margin-top: 0.65rem;
+    font-family: var(--font-headings);
+    font-weight: 800;
+    color: color-mix(in srgb, var(--hl-zloto) 75%, var(--hl-atrament));
+    font-size: 1.05rem;
+  }
+</style>
+
+<section class="hl-pod">
+  <div class="hl-srodek">
+    <h1>Oferta</h1>
+    <hr class="hl-pod-linia" />
+    <p class="hl-pod-lead">
+      Widełki orientacyjne. Dokładną wycenę przygotujemy po pomiarze i rozmowie o Twoim
+      domu.
+    </p>
+
+    {
+      maUslugi && (
+        <ol class="hl-oferta-lista">
+          {client.services.map((u, i) => (
+            <li data-hl-reveal>
+              <div class="hl-oferta-foto">
+                <img
+                  src={sciezka(miniatury[i % miniatury.length])}
+                  alt=""
+                  loading="lazy"
+                  width="200"
+                  height="200"
+                />
+              </div>
+              <div>
+                <h2>{u.name}</h2>
+                <p>{u.description}</p>
+                <span class="cena">{u.price}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+
+    <div style="margin-top: 3rem; display: flex; flex-wrap: wrap; gap: 1rem;">
+      <button class="hl-przycisk" data-hl-modal-open type="button">Umów pomiar</button>
+      <a class="hl-przycisk hl-przycisk-obrys" href="/kontakt/">Kontakt</a>
+    </div>
+  </div>
+</section>

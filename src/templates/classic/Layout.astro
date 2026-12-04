@@ -1,0 +1,112 @@
+---
+import { client, clientId } from '../../lib/active.js'
+import { buildMenu } from '../../lib/menu.js'
+import { cssVariables } from '../../lib/theme.js'
+import '../../styles/base.css'
+
+// Style tego szablonu. Kazdy client ma wlasny plik w src/styles/clients/,
+// wczytywany po podstawach, wiec moze je nadpisac. Dzieki temu szablony moga
+// sie od siebie roznic ukladem, a nie tylko kolorami.
+// Wstawiamy tresc, a nie odnosnik, zeby style szablonu byly OSTATNIE w naglowku.
+// Przy odnosniku Astro wstawia swoj arkusz pozniej i podstawy nadpisywalyby szablon.
+const styleKlienta = import.meta.glob('../../styles/clients/*.css', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+const stylSzablonu = styleKlienta[`../../styles/clients/${clientId}.css`]
+
+const { title } = Astro.props
+const menu = buildMenu(client)
+const telefonBezSpacji = client.phone.replace(/\s/g, '')
+const pageTitle = `${title} — ${client.name}`
+const pageDescription = client.pageDescription || client.subtitle || client.tagline
+const zdjecieOg = client.heroImage ? `/images/${clientId}/${client.heroImage}` : ''
+const adresZdjeciaOg = zdjecieOg && client.siteUrl ? `${client.siteUrl}${zdjecieOg}` : ''
+const adresOg = client.siteUrl || ''
+
+// Gdy client nie ma pliku ikony, generujemy prostą ikonę-plamę: tło w kolorze
+// głównym i pierwsza litera nazwy krojem nagłówkowym — bez pliku, jako data:.
+function escXml(wartosc) {
+  return String(wartosc)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+function buildFallbackFavicon(client) {
+  const litera = (client.name.trim().charAt(0) || '?').toUpperCase()
+  const pierwszyKroj = client.fonts.headings
+    .split(',')[0]
+    .trim()
+    .replace(/^["']|["']$/g, '')
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+    `<rect width="64" height="64" rx="14" fill="${escXml(client.colors.primary)}"/>` +
+    `<text x="32" y="45" text-anchor="middle" font-family="${escXml(pierwszyKroj)}" ` +
+    `font-size="34" fill="${escXml(client.colors.background)}">${escXml(litera)}</text>` +
+    `</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+const faviconAwaryjny = client.favicon ? '' : buildFallbackFavicon(client)
+---
+
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    {adresZdjeciaOg && <meta property="og:image" content={adresZdjeciaOg} />}
+    {adresOg && <meta property="og:url" content={adresOg} />}
+    {client.demo && <meta name="robots" content="noindex, nofollow" />}
+    {
+      client.favicon ? (
+        <link rel="icon" href={`/images/${clientId}/${client.favicon}`} />
+      ) : (
+        <link rel="icon" href={faviconAwaryjny} />
+      )
+    }
+    <style is:inline set:html={cssVariables(client)}></style>
+    {stylSzablonu && <style is:inline set:html={stylSzablonu} />}
+  </head>
+  <body>
+    <header class="naglowek">
+      <div class="srodek">
+        <strong>{client.name}</strong>
+        <nav class="menu-szeroki">
+          {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+        </nav>
+        <details class="menu-waski">
+          <summary>Menu</summary>
+          <nav>
+            {menu.map((p) => <a href={p.href}>{p.label}</a>)}
+          </nav>
+        </details>
+        <a class="telefon" href={`tel:${telefonBezSpacji}`}>{client.phone}</a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="stopka">
+      <div class="srodek">
+        {
+          client.demo && (
+            <p class="pasek-demo">Strona demonstracyjna. Ta firma nie istnieje.</p>
+          )
+        }
+        <p>{client.name} — {client.address}</p>
+        <p>
+          <a href={`tel:${telefonBezSpacji}`}>{client.phone}</a> ·
+          <a href={`mailto:${client.email}`}>{client.email}</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

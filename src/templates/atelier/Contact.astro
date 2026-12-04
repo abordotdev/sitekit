@@ -1,0 +1,116 @@
+---
+import { client } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+---
+
+<style is:inline>
+  .at-page {
+    padding: 8rem 0 5rem;
+  }
+  .at-kontakt-grid {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .at-kontakt-grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 4rem;
+    }
+  }
+  .at-page h1 {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    margin-bottom: 1.25rem;
+    max-width: 10ch;
+  }
+  .at-kontakt-lead {
+    font-size: 1.1rem;
+    max-width: 34ch;
+    margin-bottom: 2rem;
+  }
+  .at-kontakt-meta a,
+  .at-kontakt-meta p {
+    display: block;
+    margin-top: 0.55rem;
+    color: var(--at-mute);
+  }
+  .at-kontakt-meta a:hover {
+    color: var(--at-paper);
+  }
+  .at-form {
+    display: grid;
+    gap: 1rem;
+    padding: 1.75rem;
+    border: 1px solid var(--at-line);
+    background: color-mix(in srgb, var(--at-paper) 3%, transparent);
+  }
+  .at-form label {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--at-mute);
+  }
+  .at-form input,
+  .at-form textarea {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--at-line);
+    background: var(--at-ink);
+    color: var(--at-paper);
+    font: inherit;
+  }
+  .at-form input:focus,
+  .at-form textarea:focus {
+    outline: 1px solid var(--at-signal);
+    outline-offset: 2px;
+  }
+</style>
+
+<section class="at-page">
+  <div class="at-srodek at-kontakt-grid">
+    <div>
+      <span class="at-label">Kontakt</span>
+      <h1>Napisz do studia</h1>
+      <p class="at-kontakt-lead">
+        Opisz projekt w kilku zdaniach — wrócimy z propozycją rozmowy.
+      </p>
+      <div class="at-kontakt-meta">
+        <a href={`tel:${telefon}`}>{client.phone}</a>
+        <a href={`mailto:${client.email}`}>{client.email}</a>
+        <p>{client.address}</p>
+      </div>
+    </div>
+
+    <form class="at-form" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value={client.formKey} />
+      <input type="hidden" name="subject" value={`Wiadomość ze strony ${client.name}`} />
+      {
+        client.siteUrl && (
+          <input type="hidden" name="redirect" value={`${client.siteUrl}/dziekujemy/`} />
+        )
+      }
+      <input
+        type="checkbox"
+        name="botcheck"
+        style="display:none"
+        tabindex="-1"
+        autocomplete="off"
+      />
+      <label>
+        Imię
+        <input type="text" name="name" required />
+      </label>
+      <label>
+        E-mail
+        <input type="email" name="email" required />
+      </label>
+      <label>
+        O projekcie
+        <textarea name="message" rows="5" required></textarea>
+      </label>
+      <button class="at-przycisk" type="submit">Wyślij</button>
+    </form>
+  </div>
+</section>

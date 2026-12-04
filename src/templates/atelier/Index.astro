@@ -1,0 +1,526 @@
+---
+import { client, clientId } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+const prace = client.specialtyItems
+const uslugi = client.services
+const sciezka = (plik) => (plik ? `/images/${clientId}/${plik}` : '')
+const studio = sciezka(client.aboutImage)
+---
+
+<style is:inline>
+  .at-hero {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    align-content: end;
+    padding: 7rem 0 3.5rem;
+    position: relative;
+    overflow: clip;
+  }
+  .at-hero-mark {
+    position: absolute;
+    inset: 12% 0 auto;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .at-hero-mark span {
+    display: block;
+    font-family: var(--font-headings);
+    font-weight: 800;
+    font-size: clamp(4.5rem, 18vw, 14rem);
+    letter-spacing: -0.06em;
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--at-paper) 28%, transparent);
+    white-space: nowrap;
+  }
+  .at-hero .at-srodek {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .at-hero .at-srodek {
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: end;
+    }
+  }
+  .at-hero-kicker {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--at-signal);
+    margin-bottom: 1.25rem;
+  }
+  .at-hero h1 {
+    font-size: clamp(2.6rem, 6.5vw, 5.25rem);
+    max-width: 12ch;
+    margin-bottom: 1.25rem;
+  }
+  .at-hero-lead {
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    max-width: 36ch;
+    color: var(--at-mute);
+  }
+  .at-hero-meta {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 0.5rem;
+  }
+  .at-hero-meta p {
+    font-size: 0.95rem;
+    max-width: 28ch;
+  }
+  .at-hero-scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--at-mute);
+  }
+  .at-hero-scroll i {
+    width: 1px;
+    height: 3.5rem;
+    background: linear-gradient(to bottom, var(--at-signal), transparent);
+    display: block;
+  }
+
+  .at-about {
+    padding: 7rem 0;
+    border-top: 1px solid var(--at-line);
+  }
+  .at-about-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .at-about-grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+  }
+  .at-about-visual {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--at-dim);
+  }
+  .at-about-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.08);
+  }
+  .at-label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--at-signal);
+    margin-bottom: 1.25rem;
+  }
+  .at-about h2 {
+    font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+    margin-bottom: 1.5rem;
+    max-width: 14ch;
+  }
+  .at-about-copy {
+    font-size: 1.1rem;
+    max-width: 42ch;
+    margin-bottom: 2rem;
+  }
+  .at-about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    border-top: 1px solid var(--at-line);
+    padding-top: 1.5rem;
+  }
+  .at-about-stats strong {
+    display: block;
+    font-family: var(--font-headings);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    letter-spacing: -0.04em;
+    color: var(--at-paper);
+    line-height: 1;
+  }
+  .at-about-stats span {
+    display: block;
+    margin-top: 0.45rem;
+    font-size: 0.78rem;
+    color: var(--at-mute);
+    letter-spacing: 0.04em;
+  }
+
+  .at-services {
+    padding: 6rem 0 7rem;
+    border-top: 1px solid var(--at-line);
+  }
+  .at-services-head {
+    margin-bottom: 3rem;
+    max-width: 22ch;
+  }
+  .at-services-head h2 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+  }
+  .at-service {
+    display: grid;
+    gap: 1rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--at-line);
+  }
+  @media (min-width: 64rem) {
+    .at-service {
+      grid-template-columns: 4rem 1fr 1.2fr auto;
+      align-items: baseline;
+      gap: 2rem;
+    }
+  }
+  .at-service:last-child {
+    border-bottom: 1px solid var(--at-line);
+  }
+  .at-service-i {
+    font-family: var(--font-headings);
+    font-size: 0.85rem;
+    color: var(--at-mute);
+    letter-spacing: 0.08em;
+  }
+  .at-service h3 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+  }
+  .at-service p {
+    max-width: 42ch;
+  }
+  .at-service-cena {
+    font-size: 0.85rem;
+    color: var(--at-paper);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .at-works {
+    border-top: 1px solid var(--at-line);
+    padding: 5rem 0 0;
+  }
+  .at-works-intro {
+    margin-bottom: 2.5rem;
+  }
+  .at-works-intro h2 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    max-width: 12ch;
+  }
+  .at-works-stage {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .at-works-stage {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3rem;
+      align-items: start;
+      min-height: 100vh;
+    }
+  }
+  .at-works-visual {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #141416;
+  }
+  @media (min-width: 64rem) {
+    .at-works-visual {
+      position: sticky;
+      top: 12vh;
+      aspect-ratio: auto;
+      height: 76vh;
+    }
+  }
+  .at-works-visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.08);
+    transition:
+      opacity 0.55s ease,
+      transform 0.9s ease;
+  }
+  .at-works-visual img.is-active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .at-work {
+    min-height: 55vh;
+    display: grid;
+    align-content: center;
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--at-line);
+  }
+  .at-work:last-child {
+    border-bottom: 1px solid var(--at-line);
+    margin-bottom: 4rem;
+  }
+  .at-work-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--at-signal);
+    margin-bottom: 0.85rem;
+  }
+  .at-work h3 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    margin-bottom: 1rem;
+  }
+  .at-work p {
+    max-width: 34ch;
+    font-size: 1.05rem;
+  }
+
+  .at-cta {
+    padding: 8rem 0;
+    text-align: center;
+    border-top: 1px solid var(--at-line);
+    position: relative;
+    overflow: clip;
+  }
+  .at-cta h2 {
+    font-size: clamp(2.8rem, 8vw, 6rem);
+    max-width: 12ch;
+    margin: 0 auto 1.5rem;
+  }
+  .at-cta p {
+    max-width: 36ch;
+    margin: 0 auto 2rem;
+    font-size: 1.1rem;
+  }
+  .at-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    justify-content: center;
+  }
+</style>
+
+<section class="at-hero" data-at-hero>
+  <div class="at-hero-mark" aria-hidden="true" data-at-mark>
+    <span>{client.name}</span>
+  </div>
+  <div class="at-srodek">
+    <div data-at-reveal>
+      <p class="at-hero-kicker">{client.tagline}</p>
+      <h1>{client.subtitle}</h1>
+      <p class="at-hero-lead">
+        Boutique studio WWW — typografia, obraz i ruch w jednym, spójnym doświadczeniu.
+      </p>
+    </div>
+    <div class="at-hero-meta" data-at-reveal>
+      <p>Warszawa · strony, landingi, redesigny z naciskiem na estetykę.</p>
+      <div class="at-hero-scroll" aria-hidden="true">
+        <i></i>
+        Scroll
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="at-about" id="o-nas" data-at-about>
+  <div class="at-srodek at-about-grid">
+    <div class="at-about-visual" data-at-parallax>
+      {
+        studio ? (
+          <img src={studio} alt="" loading="lazy" />
+        ) : (
+          <div style="width:100%;height:100%;background:var(--at-dim)" />
+        )
+      }
+    </div>
+    <div>
+      <span class="at-label">Studio</span>
+      <h2 data-at-reveal>Mały zespół. Duża precyzja.</h2>
+      <p class="at-about-copy" data-at-reveal>{client.about}</p>
+      <div class="at-about-stats" data-at-reveal>
+        <div>
+          <strong>40+</strong>
+          <span>projektów</span>
+        </div>
+        <div>
+          <strong>8</strong>
+          <span>lat praktyki</span>
+        </div>
+        <div>
+          <strong>100%</strong>
+          <span>szyte na miarę</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{
+  uslugi.length > 0 && (
+    <section class="at-services" id="uslugi">
+      <div class="at-srodek">
+        <div class="at-services-head" data-at-reveal>
+          <span class="at-label">Usługi</span>
+          <h2>Co robimy</h2>
+        </div>
+        {uslugi.map((u, i) => (
+          <article class="at-service" data-at-reveal>
+            <span class="at-service-i">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{u.name}</h3>
+            <p>{u.description}</p>
+            {u.price && <span class="at-service-cena">{u.price}</span>}
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  prace.length > 0 && (
+    <section class="at-works" id="portfolio" data-at-works>
+      <div class="at-srodek">
+        <div class="at-works-intro" data-at-reveal>
+          <span class="at-label">Portfolio</span>
+          <h2>Wybrane prace</h2>
+        </div>
+        <div class="at-works-stage">
+          <div class="at-works-visual" aria-hidden="true">
+            {prace.map((p, i) =>
+              p.zdjecie ? (
+                <img
+                  src={sciezka(p.zdjecie)}
+                  alt=""
+                  class={i === 0 ? 'is-active' : undefined}
+                  data-work-img={i}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              ) : null,
+            )}
+          </div>
+          <div class="at-works-list">
+            {prace.map((p, i) => (
+              <article class="at-work" data-work-item={i}>
+                {p.extra && <p class="at-work-tag">{p.extra}</p>}
+                <h3>{p.name}</h3>
+                <p>{p.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<section class="at-cta" id="kontakt">
+  <div class="at-srodek" data-at-reveal>
+    <span class="at-label">Następny projekt</span>
+    <h2>Porozmawiajmy o Twojej stronie</h2>
+    <p>Krótka rozmowa, jasny zakres, estetyka bez kompromisów.</p>
+    <div class="at-cta-actions">
+      <a class="at-przycisk" href="/kontakt/">Napisz do nas</a>
+      <a class="at-przycisk at-przycisk-ghost" href={`tel:${telefon}`}>{client.phone}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  function boot() {
+    const api = window.__atelier
+    if (!api) return
+    const { gsap, ScrollTrigger, reduce } = api
+    if (reduce) {
+      document.querySelectorAll('[data-at-reveal]').forEach((el) => {
+        el.style.opacity = '1'
+        el.style.transform = 'none'
+      })
+      return
+    }
+
+    gsap.utils.toArray('[data-at-reveal]').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { autoAlpha: 0, y: 48 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            toggleActions: 'play none none none',
+          },
+        },
+      )
+    })
+
+    const mark = document.querySelector('[data-at-mark]')
+    if (mark) {
+      gsap.to(mark, {
+        yPercent: -18,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '[data-at-hero]',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
+    }
+
+    const para = document.querySelector('[data-at-parallax] img')
+    if (para) {
+      gsap.fromTo(
+        para,
+        { yPercent: -8, scale: 1.12 },
+        {
+          yPercent: 8,
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '[data-at-about]',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        },
+      )
+    }
+
+    const items = gsap.utils.toArray('[data-work-item]')
+    const imgs = gsap.utils.toArray('[data-work-img]')
+    items.forEach((item, i) => {
+      ScrollTrigger.create({
+        trigger: item,
+        start: 'top center',
+        end: 'bottom center',
+        onEnter: () => setActive(i),
+        onEnterBack: () => setActive(i),
+      })
+    })
+
+    function setActive(i) {
+      imgs.forEach((img, idx) => {
+        img.classList.toggle('is-active', idx === i)
+      })
+    }
+
+    ScrollTrigger.refresh()
+    window.dispatchEvent(new Event('atelier:ready'))
+  }
+
+  if (window.__atelier) boot()
+  else window.addEventListener('atelier:boot', boot, { once: true })
+</script>

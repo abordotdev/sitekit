@@ -1,0 +1,126 @@
+---
+import { client } from '../../lib/active.js'
+
+const title = client.specialty
+const maPozycje = client.specialtyItems.length > 0
+---
+
+<style is:inline>
+  .wf-podstrona {
+    padding-block: 8rem 5rem;
+  }
+  .wf-podstrona-eyebrow {
+    display: block;
+    color: var(--wf-cyjan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .wf-podstrona h1 {
+    font-size: clamp(2.2rem, 5vw, 3.75rem);
+    max-width: min(100%, 18ch);
+    margin-bottom: 1rem;
+    line-height: 1.15;
+    padding-bottom: 0.12em;
+    overflow: visible;
+    background: linear-gradient(135deg, var(--wf-bialy) 0%, var(--wf-cyjan) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .wf-podstrona-lead {
+    font-size: 1.15rem;
+    max-width: 55ch;
+    margin-bottom: 3rem;
+  }
+  .wf-portfolio {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .wf-portfolio {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .wf-portfolio-karta {
+    position: relative;
+    padding: 2.25rem;
+    min-height: 14rem;
+    border-radius: var(--wf-promien);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--wf-fiolet) 16%, transparent) 0%,
+      color-mix(in srgb, var(--wf-bialy) 4%, transparent) 100%
+    );
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 10%, transparent);
+    overflow: hidden;
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .wf-portfolio-karta:hover {
+    transform: translateY(-0.3rem);
+    border-color: color-mix(in srgb, var(--wf-cyjan) 40%, transparent);
+  }
+  .wf-portfolio-karta::after {
+    content: '';
+    position: absolute;
+    inset: auto -2rem -2rem auto;
+    width: 10rem;
+    height: 10rem;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--wf-cyjan) 22%, transparent),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+  .wf-portfolio-tag {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--wf-cyjan) 12%, transparent);
+    color: var(--wf-cyjan);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .wf-portfolio-karta h2 {
+    font-size: 1.5rem;
+    color: var(--wf-bialy);
+    margin-bottom: 0.75rem;
+  }
+  .wf-portfolio-karta p {
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+</style>
+
+<section class="wf-podstrona">
+  <div class="wf-srodek">
+    <div class="wf-reveal">
+      <span class="wf-podstrona-eyebrow">{title}</span>
+      <h1>Wybrane projekty</h1>
+      <p class="wf-podstrona-lead">
+        Strony, które nie tylko dobrze wyglądają — pomagają klientom zdobywać zapytania.
+      </p>
+    </div>
+
+    {
+      maPozycje && (
+        <div class="wf-portfolio">
+          {client.specialtyItems.map((p) => (
+            <article class="wf-portfolio-karta wf-reveal">
+              {p.extra && <span class="wf-portfolio-tag">{p.extra}</span>}
+              <h2>{p.name}</h2>
+              <p>{p.description}</p>
+            </article>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>

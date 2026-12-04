@@ -1,0 +1,33 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { client, clientId } from '../lib/active.js'
+import { pickView } from '../templates/registry.js'
+
+const Gallery = pickView('gallery', client.template)
+const hasPhotos = client.photos.length > 0
+---
+
+<Layout title="Galeria">
+  {
+    Gallery ? (
+      <Gallery />
+    ) : (
+      <div class="srodek tresc-strony">
+        <h1>Galeria</h1>
+        {hasPhotos && (
+          <div class="galeria">
+            {client.photos.map((z) => (
+              <img
+                src={`/images/${clientId}/${z.file}`}
+                alt={z.description}
+                loading="lazy"
+                width="800"
+                height="600"
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+</Layout>

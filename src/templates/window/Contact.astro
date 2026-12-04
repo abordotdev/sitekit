@@ -1,0 +1,150 @@
+---
+import { client } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+const maGodziny = Object.keys(client.hours).length > 0
+---
+
+<style is:inline>
+  .hl-kontakt-tel {
+    font-family: var(--font-headings);
+    font-size: clamp(1.85rem, 5vw, 2.85rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    margin: 0 0 1rem;
+  }
+  .hl-kontakt-tel a {
+    color: var(--hl-atrament);
+  }
+  .hl-kontakt-tel a:hover {
+    color: color-mix(in srgb, var(--hl-zloto) 70%, var(--hl-atrament));
+  }
+  .hl-kontakt-meta {
+    margin-bottom: 2.75rem;
+    color: var(--hl-szary);
+  }
+  .hl-kontakt-meta a {
+    color: color-mix(in srgb, var(--hl-blekit) 60%, var(--hl-atrament));
+  }
+  .hl-kontakt-godziny {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    max-width: 20rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .hl-kontakt-godziny li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.35rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--hl-atrament) 9%, transparent);
+    font-size: 0.95rem;
+    color: var(--hl-szary);
+  }
+  .hl-kontakt-form {
+    display: grid;
+    gap: 1rem;
+    max-width: 24rem;
+    margin-top: 0.5rem;
+  }
+  .hl-kontakt-form label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--hl-szary);
+  }
+  .hl-kontakt-form input,
+  .hl-kontakt-form textarea {
+    width: 100%;
+    padding: 0.65rem 0;
+    border: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--hl-atrament) 18%, transparent);
+    background: transparent;
+    color: var(--hl-atrament);
+    font-family: inherit;
+    font-size: 1rem;
+    border-radius: 0;
+  }
+  .hl-kontakt-form input:focus,
+  .hl-kontakt-form textarea:focus {
+    outline: none;
+    border-bottom-color: var(--hl-blekit);
+  }
+  .hl-kontakt-form button {
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+  .hl-kontakt-info {
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    max-width: none;
+  }
+</style>
+
+<section class="hl-pod">
+  <div class="hl-srodek">
+    <h1>Kontakt</h1>
+    <hr class="hl-pod-linia" />
+
+    <p class="hl-kontakt-tel">
+      <a href={`tel:${telefon}`}>{client.phone}</a>
+    </p>
+    <div class="hl-kontakt-meta">
+      <p>
+        <a href={`mailto:${client.email}`}>{client.email}</a>
+      </p>
+      <p>{client.address}</p>
+      {
+        maGodziny && (
+          <ul class="hl-kontakt-godziny">
+            {Object.entries(client.hours).map(([dzien, zakres]) => (
+              <li>
+                <span>{dzien}</span>
+                <span>{zakres}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    <form class="hl-kontakt-form" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value={client.formKey} />
+      <input type="hidden" name="subject" value={`Wiadomość ze strony ${client.name}`} />
+      {
+        client.siteUrl && (
+          <input type="hidden" name="redirect" value={`${client.siteUrl}/dziekujemy/`} />
+        )
+      }
+      <input
+        type="checkbox"
+        name="botcheck"
+        style="display:none"
+        tabindex="-1"
+        autocomplete="off"
+      />
+      <label>
+        Imię
+        <input type="text" name="name" required />
+      </label>
+      <label>
+        E-mail
+        <input type="email" name="email" required />
+      </label>
+      <label>
+        Wiadomość
+        <textarea name="message" rows="4" required></textarea>
+      </label>
+      <button type="submit" class="hl-przycisk">Wyślij</button>
+      <p class="hl-kontakt-info">
+        Wiadomość trafia na skrzynkę {client.name} ({client.email}).
+      </p>
+    </form>
+  </div>
+</section>

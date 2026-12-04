@@ -1,0 +1,316 @@
+/* Style szablonu "physiotherapist". Wczytywane tylko dla tego klienta, POZA warstwa
+   podstaw, wiec nadpisuja src/styles/base.css niezaleznie od kolejnosci.
+   Uzywaj wylacznie zmiennych motywu (var(--kolor-*), var(--czcionka-*))
+   i wartosci z nich wyprowadzonych przez color-mix. */
+
+/* ================= Krój nagłówkowy: Manrope, pobrany do public/fonts/ =================
+   Zakresy latin i latin-ext (polskie znaki). Plik latin-ext w praktyce obejmuje
+   pełny zakres wagi 400-800 (Google Fonts serwuje go jako jeden plik), więc
+   deklarujemy zakres wagi zamiast jednej liczby. */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/manrope-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/manrope-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ================= Zmienne wyprowadzone z motywu, tylko dla tego szablonu ================= */
+:root {
+  /* czwarty, głęboki stopień granatu — brand + tekst, do dużych ciemnych bloków */
+  --blok-ciemny: color-mix(in srgb, var(--color-primary) 70%, var(--color-text) 30%);
+  /* dwa stopnie bardzo jasnego tła, do naprzemiennych jasnych bloków sekcji */
+  --blok-jasny-a: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
+  --blok-jasny-b: color-mix(in srgb, var(--color-primary) 12%, var(--color-background));
+  /* akcent przyciemniony do użycia jako TEKST na jasnym tle (sam akcent ma za mały
+     kontrast na jasnym tle, żeby nosić tekst) */
+  --tekst-akcent: color-mix(in srgb, var(--color-accent) 55%, var(--color-text) 45%);
+  /* miękki cień, wyprowadzony z koloru tekstu, nigdy wpisany na sztywno */
+  --cien-karty: 0 0.6rem 1.4rem color-mix(in srgb, var(--color-text) 14%, transparent);
+  --cien-karty-hover: 0 1rem 2rem color-mix(in srgb, var(--color-text) 22%, transparent);
+  --pierscien: 0 0 0 3px var(--color-accent);
+
+  /* ikony liniowe zabiegów jako maski SVG w kolorze akcentu (data: URI, bez plików) */
+  --ikona-kregoslup: url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 24 24%22 fill%3D%22none%22 stroke%3D%22%23000%22 stroke-width%3D%221.6%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Cpath d%3D%22M12 2v3M12 19v3M9 6l3 2 3-2M9 11l3 2 3-2M9 16l3 2 3-2%22%2F%3E%3C%2Fsvg%3E');
+  --ikona-dlon: url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 24 24%22 fill%3D%22none%22 stroke%3D%22%23000%22 stroke-width%3D%221.6%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Cpath d%3D%22M7 13V6.5a1.5 1.5 0 0 1 3 0V12%22%2F%3E%3Cpath d%3D%22M10 12V4.5a1.5 1.5 0 0 1 3 0V12%22%2F%3E%3Cpath d%3D%22M13 12V5.5a1.5 1.5 0 0 1 3 0V13%22%2F%3E%3Cpath d%3D%22M16 13V8.5a1.5 1.5 0 0 1 3 0V15a5 5 0 0 1-5 5h-1a6 6 0 0 1-6-6v-2.5a1.5 1.5 0 0 1 3 0%22%2F%3E%3C%2Fsvg%3E');
+  --ikona-staw: url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 24 24%22 fill%3D%22none%22 stroke%3D%22%23000%22 stroke-width%3D%221.6%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Cpath d%3D%22M5.4 5.4l2.6 2.6%22%2F%3E%3Cpath d%3D%22M16 16l2.6 2.6%22%2F%3E%3Ccircle cx%3D%224%22 cy%3D%224%22 r%3D%222%22%2F%3E%3Ccircle cx%3D%2220%22 cy%3D%2220%22 r%3D%222%22%2F%3E%3Cpath d%3D%22M8.5 8.5a5 5 0 0 1 7 7%22%2F%3E%3C%2Fsvg%3E');
+  --ikona-tasma: url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 24 24%22 fill%3D%22none%22 stroke%3D%22%23000%22 stroke-width%3D%221.6%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Cg transform%3D%22rotate(-20 12 12)%22%3E%3Crect x%3D%223%22 y%3D%229%22 width%3D%2218%22 height%3D%226%22 rx%3D%222%22%2F%3E%3Cpath d%3D%22M7 10.3v5.4M11 9.6v6.8M15 8.9v8.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');
+  --ikona-cieplo: url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 24 24%22 fill%3D%22none%22 stroke%3D%22%23000%22 stroke-width%3D%221.6%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Cpath d%3D%22M7 21c-1.2-1.6-1.2-3.4 0-5%22%2F%3E%3Cpath d%3D%22M12 21c-1.6-2-1.6-4.6 0-7%22%2F%3E%3Cpath d%3D%22M17 21c-1.2-1.6-1.2-3.4 0-5%22%2F%3E%3Cpath d%3D%22M12 3v3%22%2F%3E%3Cpath d%3D%22M8 5.5l1.3 1.7%22%2F%3E%3Cpath d%3D%22M16 5.5l-1.3 1.7%22%2F%3E%3C%2Fsvg%3E');
+  --ikona-ruch: url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 24 24%22 fill%3D%22none%22 stroke%3D%22%23000%22 stroke-width%3D%221.6%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Ccircle cx%3D%2215.5%22 cy%3D%225%22 r%3D%222%22%2F%3E%3Cpath d%3D%22M13.5 8.3l-2.7 2.7 1 5%22%2F%3E%3Cpath d%3D%22M11 11l-4 1-2 4%22%2F%3E%3Cpath d%3D%22M10.8 11l4.2 1.8 3-1%22%2F%3E%3Cpath d%3D%22M11.8 15.7l-1 5.3%22%2F%3E%3C%2Fsvg%3E');
+}
+
+/* ================= Typografia ================= */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-weight: 800;
+}
+h2,
+h3 {
+  font-weight: 700;
+}
+
+/* ================= Nadkreślenia sekcji: małe rozstrzelone litery nad nagłówkiem =================
+   Czysto dekoracyjny "eyebrow" nad nagłówkami — technika CSS ::before, bez zmiany
+   znaczników. Kolor wyprowadzony z akcentu (przyciemniony do kontrastu na jasnym tle). */
+.hero h1::before,
+main > section h2::before {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: var(--odstep-sm);
+  color: var(--tekst-akcent);
+}
+.hero h1::before {
+  content: 'Fizjoterapia w Gdańsku';
+  color: var(--color-background);
+  opacity: 0.85;
+}
+main > section:has(.uslugi) h2::before {
+  content: 'Cennik';
+}
+main > section:has(.onas) h2::before {
+  content: 'Poznaj nas';
+}
+main > section:has(.opinie-siatka) h2::before {
+  content: 'Głos pacjentów';
+}
+main > section:has(.kontakt-panel) h2::before {
+  content: 'Umów wizytę';
+}
+
+/* ================= Rytm sekcji: oddzielone kolorem, nie odstępem =================
+   Zerujemy odstęp z podstaw i wypełniamy go paddingiem wewnątrz każdej sekcji, żeby
+   tło koloru sięgało od krawędzi do krawędzi, bez przerwy między sekcjami. */
+main > section:not(.hero):not(.pasek-grafiku) {
+  margin-top: 0;
+  padding-block: var(--odstep-sekcja);
+}
+
+/* Cztery naprzemienne tła: bardzo jasny → biel → bardzo jasny (drugi odcień) →
+   głęboki ciemny (kontakt), spinając się z granatową sekcją główną na górze i
+   granatową stopką na dole. */
+main > section:has(.uslugi) {
+  background: var(--blok-jasny-b);
+}
+main > section:has(.onas) {
+  background: var(--color-background);
+}
+main > section:has(.opinie-siatka) {
+  background: var(--blok-jasny-a);
+}
+main > section:has(.kontakt-panel) {
+  background: var(--blok-ciemny);
+}
+
+/* ================= Sekcja główna: głęboka granatowa sekcja z łukiem w zdjęcie ================= */
+.hero--zdjecie {
+  background: var(--blok-ciemny);
+}
+.hero--zdjecie .hero-zdjecie {
+  /* kolorowe pole (tło sekcji) przechodzi w fotografię wielkim kołowym wycięciem */
+  clip-path: ellipse(85% 68% at 50% 100%);
+}
+.hero-nakladka {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--blok-ciemny) 8%, transparent) 0%,
+    color-mix(in srgb, var(--blok-ciemny) 32%, transparent) 45%,
+    color-mix(in srgb, var(--blok-ciemny) 90%, transparent) 100%
+  );
+}
+.hero .przycisk {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.hero .przycisk:hover {
+  background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text) 15%);
+  border-color: color-mix(in srgb, var(--color-accent) 85%, var(--color-text) 15%);
+}
+.hero .przycisk-obrys {
+  border-color: color-mix(in srgb, var(--color-background) 65%, transparent);
+}
+
+/* ================= Pasek grafiku: wąski pas w kolorze marki, bez przerwy pod sekcją główną ================= */
+.pasek-grafiku {
+  background: var(--blok-ciemny);
+  border-bottom-color: transparent;
+}
+.pasek-grafiku .srodek {
+  padding-block: var(--odstep-lg);
+}
+.pasek-grafiku-lista li {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1.1rem 0.6rem 0.75rem;
+  border-color: transparent;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.pasek-grafiku-lista li:hover {
+  transform: translateY(-0.1rem);
+  box-shadow: var(--cien-karty);
+}
+.pasek-grafiku-lista li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--color-accent);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+.pasek-grafiku-lista li:nth-child(1)::before {
+  mask-image: var(--ikona-kregoslup);
+  -webkit-mask-image: var(--ikona-kregoslup);
+}
+.pasek-grafiku-lista li:nth-child(2)::before {
+  mask-image: var(--ikona-dlon);
+  -webkit-mask-image: var(--ikona-dlon);
+}
+.pasek-grafiku-lista li:nth-child(3)::before {
+  mask-image: var(--ikona-tasma);
+  -webkit-mask-image: var(--ikona-tasma);
+}
+.pasek-grafiku-lista li:nth-child(4)::before {
+  mask-image: var(--ikona-staw);
+  -webkit-mask-image: var(--ikona-staw);
+}
+.pasek-grafiku-lista li:nth-child(5)::before {
+  mask-image: var(--ikona-cieplo);
+  -webkit-mask-image: var(--ikona-cieplo);
+}
+.pasek-grafiku-lista li:nth-child(6)::before {
+  mask-image: var(--ikona-ruch);
+  -webkit-mask-image: var(--ikona-ruch);
+}
+
+/* ================= Kafelki: oferta i zabiegi =================
+   Zaokrąglenie w górnej części zalecanego zakresu (18-22px), mocniejszy cień,
+   wyraźna reakcja na kursor: uniesienie + cień + pierścień podświetlenia. */
+.uslugi li,
+.pozycje li {
+  border-radius: 1.35rem;
+  border-color: transparent;
+  box-shadow: var(--cien-karty);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.uslugi li:hover,
+.pozycje li:hover,
+.uslugi li:focus-within,
+.pozycje li:focus-within {
+  transform: translateY(-0.3rem);
+  box-shadow: var(--cien-karty-hover), var(--pierscien);
+}
+
+/* Ikony liniowe zabiegów — tylko na kafelkach "Zabiegi" (mają cenę dodatkową
+   .dodatkowe), żeby nie trafić na listę wpisów bloga, która też używa .pozycje. */
+.pozycje:has(> li > .dodatkowe) li {
+  padding-top: calc(var(--odstep-xl) - 0.25rem);
+}
+.pozycje:has(> li > .dodatkowe) li::before {
+  content: '';
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: var(--odstep-md);
+  background-color: var(--color-accent);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+.pozycje:has(> li > .dodatkowe) li:nth-child(1)::before {
+  mask-image: var(--ikona-kregoslup);
+  -webkit-mask-image: var(--ikona-kregoslup);
+}
+.pozycje:has(> li > .dodatkowe) li:nth-child(2)::before {
+  mask-image: var(--ikona-dlon);
+  -webkit-mask-image: var(--ikona-dlon);
+}
+.pozycje:has(> li > .dodatkowe) li:nth-child(3)::before {
+  mask-image: var(--ikona-tasma);
+  -webkit-mask-image: var(--ikona-tasma);
+}
+.pozycje:has(> li > .dodatkowe) li:nth-child(4)::before {
+  mask-image: var(--ikona-staw);
+  -webkit-mask-image: var(--ikona-staw);
+}
+.pozycje:has(> li > .dodatkowe) li:nth-child(5)::before {
+  mask-image: var(--ikona-cieplo);
+  -webkit-mask-image: var(--ikona-cieplo);
+}
+.pozycje:has(> li > .dodatkowe) li:nth-child(6)::before {
+  mask-image: var(--ikona-ruch);
+  -webkit-mask-image: var(--ikona-ruch);
+}
+
+/* ================= Opinie: cytaty na jasnym tle bloku ================= */
+.opinie-siatka > blockquote {
+  box-shadow: var(--cien-karty);
+  transition: box-shadow 0.2s ease;
+}
+.opinie-siatka > blockquote:hover {
+  box-shadow: var(--cien-karty-hover);
+}
+
+/* ================= Kontakt: panel jasny na głębokim granatowym tle sekcji ================= */
+main > section:has(.kontakt-panel) {
+  padding-block: var(--odstep-sekcja);
+}
+.kontakt-panel {
+  border-color: transparent;
+  box-shadow: var(--cien-karty-hover);
+}
+
+/* ================= Ruch przy przewijaniu =================
+   Zachowanie z podstaw (main > section, kafelki, cytaty) obejmuje już nasze bloki
+   koloru bez dodatkowych reguł. Tu tylko doprecyzowujemy zasięg dla pigułek paska. */
+@media (prefers-reduced-motion: no-preference) {
+  .pasek-grafiku-lista li {
+    animation: pojawienie-pasek 0.5s ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 20%;
+  }
+  @keyframes pojawienie-pasek {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

@@ -1,0 +1,67 @@
+---
+const { rozmiar = 'md' } = Astro.props
+---
+
+<div class:list={['au-hud', `au-hud--${rozmiar}`]} aria-hidden="true">
+  <div class="au-hud-ring au-hud-ring--a"></div>
+  <div class="au-hud-ring au-hud-ring--b"></div>
+  <div class="au-hud-ring au-hud-ring--c"></div>
+  <div class="au-hud-core"></div>
+</div>
+
+<style is:inline>
+  .au-hud {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    pointer-events: none;
+    transform-style: preserve-3d;
+    animation: au-hud-spin 18s linear infinite;
+  }
+  .au-hud--lg {
+    width: 320px;
+    height: 320px;
+  }
+  .au-hud--sm {
+    width: 140px;
+    height: 140px;
+  }
+  .au-hud-ring {
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, #3b82f6 55%, transparent);
+    box-shadow: 0 0 24px color-mix(in srgb, #3b82f6 35%, transparent);
+  }
+  .au-hud-ring--a {
+    transform: rotateX(68deg) rotateZ(12deg);
+  }
+  .au-hud-ring--b {
+    inset: 18%;
+    border-color: color-mix(in srgb, #38bdf8 50%, transparent);
+    transform: rotateX(68deg) rotateY(25deg);
+  }
+  .au-hud-ring--c {
+    inset: 30%;
+    border-style: dashed;
+    transform: rotateX(68deg) rotateZ(-20deg);
+  }
+  .au-hud-core {
+    position: absolute;
+    inset: 42%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #e0f2fe 0%, #3b82f6 45%, transparent 70%);
+    filter: blur(0.4px);
+    box-shadow: 0 0 28px #3b82f6;
+  }
+  @keyframes au-hud-spin {
+    to {
+      transform: rotateZ(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .au-hud {
+      animation: none;
+    }
+  }
+</style>

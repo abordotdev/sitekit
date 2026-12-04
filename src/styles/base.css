@@ -1,0 +1,724 @@
+/* Cala zawartosc siedzi w warstwie "podstawy".
+   Style szablonu (src/styles/clients/*.css) sa POZA warstwami, wiec zawsze je
+   nadpisuja, niezaleznie od kolejnosci wczytania. */
+@layer base {
+  /* ================= Czcionki (pliki lokalne w public/fonts/) ================= */
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/instrument-serif-italic-latin-ext.woff2') format('woff2');
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+      U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+      U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/instrument-serif-italic-latin.woff2') format('woff2');
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+      U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+      U+FFFD;
+  }
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/instrument-serif-normal-latin-ext.woff2') format('woff2');
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+      U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+      U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/instrument-serif-normal-latin.woff2') format('woff2');
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+      U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+      U+FFFD;
+  }
+  @font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 400 600;
+    font-stretch: 100%;
+    font-display: swap;
+    src: url('/fonts/instrument-sans-latin-ext.woff2') format('woff2');
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+      U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+      U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 400 600;
+    font-stretch: 100%;
+    font-display: swap;
+    src: url('/fonts/instrument-sans-latin.woff2') format('woff2');
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+      U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+      U+FFFD;
+  }
+
+  /* ================= Zmienne pomocnicze, wyprowadzone z motywu klienta ================= */
+  :root {
+    /* panele i obwódki, zawsze przez color-mix z czterech kolorów motywu */
+    --panel: color-mix(in srgb, var(--color-primary) 7%, var(--color-background));
+    --panel-mocny: color-mix(in srgb, var(--color-primary) 14%, var(--color-background));
+    --obwodka: color-mix(in srgb, var(--color-text) 14%, transparent);
+    --obwodka-mocna: color-mix(in srgb, var(--color-text) 30%, transparent);
+    --tekst-przygaszony: color-mix(in srgb, var(--color-text) 75%, transparent);
+    --naglowek-background: color-mix(in srgb, var(--color-background) 82%, transparent);
+    --nakladka-gora: color-mix(in srgb, var(--color-text) 15%, transparent);
+    --nakladka-dol: color-mix(in srgb, var(--color-text) 78%, transparent);
+    --akcent-jasny: color-mix(in srgb, var(--color-accent) 25%, var(--color-background));
+    --cytat-background: color-mix(
+      in srgb,
+      var(--color-accent) 14%,
+      var(--color-background)
+    );
+    --nakladka-bok: color-mix(in srgb, var(--color-text) 22%, transparent);
+    --glowny-ciemniejszy: color-mix(
+      in srgb,
+      var(--color-primary) 85%,
+      var(--color-text) 15%
+    );
+
+    /* skala odstępów */
+    --odstep-2xs: 0.25rem;
+    --odstep-xs: 0.5rem;
+    --odstep-sm: 0.75rem;
+    --odstep-md: 1.25rem;
+    --odstep-lg: 2rem;
+    --odstep-xl: 3rem;
+    --odstep-2xl: 4rem;
+    --odstep-sekcja: clamp(3.5rem, 1.7rem + 6vw, 6rem);
+
+    /* skala typograficzna */
+    --pismo-hero: clamp(2.75rem, 1.7rem + 4.5vw, 5.5rem);
+    --pismo-h2: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
+    --pismo-h3: clamp(1.2rem, 1.05rem + 0.6vw, 1.4rem);
+    --pismo-lead: clamp(1.125rem, 1.02rem + 0.4vw, 1.375rem);
+    --pismo-price: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
+    --tresc-szerokosc: 62ch;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    overflow-x: hidden;
+  }
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-headings);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0 0 var(--odstep-md);
+  }
+  h1 {
+    font-size: var(--pismo-hero);
+  }
+  h2 {
+    font-size: var(--pismo-h2);
+  }
+  h3 {
+    font-size: var(--pismo-h3);
+  }
+  p {
+    margin: 0 0 var(--odstep-md);
+    max-width: var(--tresc-szerokosc);
+  }
+  a {
+    color: var(--color-primary);
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+  .stopka :focus-visible,
+  .hero--zdjecie :focus-visible {
+    outline-color: var(--color-background);
+  }
+
+  .srodek {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding-inline: 1.25rem;
+  }
+  .tresc-strony {
+    padding-block: var(--odstep-sekcja) var(--odstep-xl);
+  }
+
+  /* ================= Nagłówek strony ================= */
+  .naglowek {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--naglowek-background);
+    backdrop-filter: blur(0.6rem);
+    -webkit-backdrop-filter: blur(0.6rem);
+    border-bottom: 1px solid var(--obwodka);
+  }
+  .naglowek .srodek {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--odstep-md);
+    padding-block: var(--odstep-sm);
+  }
+  .naglowek strong {
+    font-family: var(--font-headings);
+    font-size: 1.3rem;
+  }
+  /* Dwa oddzielne renderowania menu: szerokie (zawsze widoczne, statyczne)
+   i wąskie (w <details>, chowane/rozwijane naciwnie, bez JS). Przełącznik
+   między nimi to zwykłe media query — nie próbujemy CSS-em wymuszać otwarcia
+   <details>, bo przeglądarki traktują zamkniętą treść specjalnie i zwykłe
+   `display` jej nie odsłania. */
+  .menu-szeroki {
+    display: none;
+    margin-left: auto;
+    flex-wrap: wrap;
+    gap: var(--odstep-md);
+    font-size: 0.95rem;
+  }
+  .menu-szeroki a {
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .menu-szeroki a:hover {
+    color: var(--color-primary);
+  }
+
+  .menu-waski {
+    margin-left: auto;
+    position: relative;
+  }
+  .menu-waski summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: pointer;
+    list-style: none;
+    padding: 0.5rem 0.95rem;
+    border: 1px solid var(--obwodka-mocna);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .menu-waski summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu-waski summary::after {
+    content: '▾';
+    font-size: 0.7em;
+  }
+  .menu-waski[open] summary::after {
+    content: '▴';
+  }
+  .menu-waski[open] summary {
+    border-color: var(--color-primary);
+  }
+  .menu-waski nav {
+    position: absolute;
+    top: calc(100% + var(--odstep-xs));
+    right: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2xs);
+    min-width: 12rem;
+    padding: var(--odstep-sm);
+    background: var(--color-background);
+    border: 1px solid var(--obwodka);
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--color-text) 18%, transparent);
+    font-size: 0.95rem;
+  }
+  .menu-waski nav a {
+    padding: var(--odstep-xs) var(--odstep-sm);
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .menu-waski nav a:hover {
+    background: var(--panel);
+  }
+  @media (min-width: 48rem) {
+    .menu-szeroki {
+      display: flex;
+    }
+    .menu-waski {
+      display: none;
+    }
+  }
+  .telefon {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1.15rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-background);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .phone:hover {
+    background: var(--glowny-ciemniejszy);
+  }
+
+  /* ================= Stopka ================= */
+  .stopka {
+    margin-top: var(--odstep-sekcja);
+    padding-block: var(--odstep-xl);
+    background: var(--color-primary);
+    color: var(--color-background);
+  }
+  .stopka a {
+    color: var(--color-background);
+  }
+  .stopka .srodek p {
+    margin: var(--odstep-2xs) 0;
+  }
+  .pasek-demo {
+    margin: 0 0 var(--odstep-lg);
+    padding: var(--odstep-sm) var(--odstep-md);
+    font-weight: 600;
+    background: color-mix(in srgb, var(--color-background) 12%, transparent);
+    color: var(--color-background);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+    border-radius: 0.75rem;
+  }
+
+  /* ================= Odstępy między sekcjami ================= */
+  main > section:not(.hero) {
+    margin-top: var(--odstep-sekcja);
+  }
+  .hero + .pasek-grafiku {
+    margin-top: 0;
+  }
+
+  /* ================= Sekcja główna ================= */
+  .hero {
+    position: relative;
+    padding-block: var(--odstep-sekcja);
+  }
+  .hero--zdjecie {
+    min-height: min(78vh, 45rem);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    padding-block: 0;
+    color: var(--color-background);
+  }
+  .hero-zdjecie {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+  }
+  .hero-nakladka {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      var(--nakladka-gora) 0%,
+      var(--nakladka-dol) 100%
+    );
+  }
+  .hero-tresc {
+    position: relative;
+    width: 100%;
+  }
+  .hero--zdjecie .hero-tresc {
+    padding-block: var(--odstep-2xl) var(--odstep-xl);
+  }
+  .hero h1 {
+    margin: 0 0 var(--odstep-md);
+    max-width: 18ch;
+  }
+  .hero-podhaslo {
+    font-size: var(--pismo-lead);
+    max-width: var(--tresc-szerokosc);
+    margin: 0 0 var(--odstep-lg);
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-sm);
+    margin: 0;
+    max-width: none;
+  }
+
+  /* ================= Pasek grafiku ================= */
+  .pasek-grafiku {
+    background: var(--panel);
+    border-bottom: 1px solid var(--obwodka);
+  }
+  .pasek-grafiku .srodek {
+    padding-block: var(--odstep-md);
+  }
+  .pasek-grafiku-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--odstep-sm);
+  }
+  .pasek-grafiku-lista li {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: var(--odstep-sm) var(--odstep-md);
+    background: var(--color-background);
+    border: 1px solid var(--obwodka);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pasek-grafiku-nazwa {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .pasek-grafiku-termin {
+    font-size: 0.8rem;
+    color: var(--tekst-przygaszony);
+  }
+
+  /* ================= Przyciski ================= */
+  .przycisk {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.75rem;
+    background: var(--color-primary);
+    color: var(--color-background);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--color-primary);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .przycisk:hover {
+    background: var(--glowny-ciemniejszy);
+    transform: translateY(-0.0625rem);
+  }
+  .przycisk-obrys {
+    background: transparent;
+    color: currentColor;
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
+  }
+  .przycisk-obrys:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    transform: translateY(-0.0625rem);
+  }
+
+  /* ================= O nas ================= */
+  .onas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-lg);
+  }
+  .onas-zdjecie {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 1.25rem;
+  }
+  .onas-tekst {
+    width: 100%;
+  }
+  @media (min-width: 48rem) {
+    .onas {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--odstep-2xl);
+    }
+    .onas-zdjecie {
+      width: 42%;
+      flex-shrink: 0;
+    }
+    .onas-tekst {
+      flex: 1;
+    }
+  }
+  blockquote {
+    position: relative;
+    margin: 0;
+    padding: var(--odstep-xl) var(--odstep-lg) var(--odstep-lg);
+    background: var(--panel);
+    border: 1px solid var(--obwodka);
+    border-radius: 1.25rem;
+  }
+  blockquote::before {
+    content: '\201C';
+    position: absolute;
+    top: 0.15rem;
+    left: var(--odstep-lg);
+    font-family: var(--font-headings);
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  blockquote p {
+    margin: var(--odstep-md) 0 var(--odstep-sm);
+    max-width: none;
+  }
+  blockquote footer {
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+  .onas-cytat {
+    margin-top: var(--odstep-lg);
+    background: var(--cytat-background);
+  }
+  .onas-cytat p {
+    font-family: var(--font-headings);
+    font-style: italic;
+    font-size: var(--pismo-h3);
+  }
+
+  /* ================= Oferta / grafik (karty) ================= */
+  .uslugi,
+  .pozycje {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--odstep-lg);
+  }
+  @media (min-width: 40rem) {
+    .uslugi,
+    .pozycje {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .uslugi li,
+  .pozycje li {
+    padding: var(--odstep-xl);
+    background: var(--panel);
+    border: 1px solid var(--obwodka);
+    border-radius: 1.25rem;
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .uslugi li:hover,
+  .pozycje li:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    transform: translateY(-0.125rem);
+  }
+  .uslugi h2,
+  .uslugi h3,
+  .pozycje h2 {
+    margin: 0 0 var(--odstep-xs);
+    font-size: var(--pismo-h3);
+  }
+  .uslugi p,
+  .pozycje p {
+    margin: 0 0 var(--odstep-sm);
+    color: var(--tekst-przygaszony);
+  }
+  .cena {
+    display: block;
+    font-family: var(--font-headings);
+    font-size: var(--pismo-cena);
+    color: var(--color-primary);
+  }
+  .dodatkowe {
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  /* ================= Opinie ================= */
+  /* Elastyczna siatka zamiast sztywnych trzech kolumn: karty rosną i zawijają
+   się same, więc liczba kolumn dopasowuje się do liczby opinii (1, 2, 3, 4+)
+   zamiast zakładać z góry trzy i zostawiać puste miejsce, gdy opinii jest
+   mniej. */
+  .opinie-siatka {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-lg);
+  }
+  .opinie-siatka > blockquote {
+    flex: 1 1 16rem;
+  }
+
+  /* ================= Kontakt ================= */
+  .kontakt-panel {
+    background: var(--panel-mocny);
+    border: 1px solid var(--obwodka);
+    border-radius: 1.5rem;
+    padding: var(--odstep-xl) var(--odstep-lg);
+  }
+  @media (min-width: 44rem) {
+    .kontakt-panel {
+      padding: var(--odstep-2xl);
+    }
+  }
+  .kontakt-siatka {
+    display: grid;
+    gap: var(--odstep-lg);
+  }
+  @media (min-width: 44rem) {
+    .kontakt-siatka {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--odstep-2xl);
+    }
+  }
+  .kontakt-dane {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--odstep-md);
+  }
+  .kontakt-dane p,
+  .kontakt-dane .duzy-telefon {
+    margin: 0;
+  }
+  .kontakt-godziny {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 20rem;
+    display: grid;
+    gap: var(--odstep-2xs);
+  }
+  .kontakt-godziny li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--odstep-md);
+    padding-block: var(--odstep-xs);
+    border-bottom: 1px solid var(--obwodka);
+  }
+  .duzy-telefon {
+    margin: 0 0 var(--odstep-md);
+  }
+  .duzy-telefon a {
+    font-family: var(--font-headings);
+    font-size: var(--pismo-h2);
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  /* ================= Galeria ================= */
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--odstep-sm);
+  }
+  .galeria img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.75rem;
+  }
+  @media (max-width: 30rem) {
+    .galeria {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ================= Formularz kontaktowy ================= */
+  .formularz {
+    display: grid;
+    gap: var(--odstep-md);
+    max-width: 32rem;
+    margin-top: var(--odstep-lg);
+  }
+  .formularz label {
+    display: grid;
+    gap: var(--odstep-2xs);
+    font-weight: 600;
+  }
+  .formularz input[type='text'],
+  .formularz input[type='email'],
+  .formularz textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--obwodka-mocna);
+    border-radius: 0.75rem;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+  .formularz textarea {
+    resize: vertical;
+  }
+  .info-formularza {
+    max-width: var(--tresc-szerokosc);
+    margin-top: var(--odstep-sm);
+    font-size: 0.85rem;
+    color: var(--tekst-przygaszony);
+  }
+
+  /* ================= Ruch ================= */
+  @media (prefers-reduced-motion: no-preference) {
+    main > section:not(.hero),
+    .uslugi li,
+    .pozycje li,
+    blockquote {
+      animation: pojawienie 0.7s ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+  @keyframes pojawienie {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

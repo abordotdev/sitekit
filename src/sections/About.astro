@@ -1,0 +1,34 @@
+---
+import { client, clientId } from '../lib/active.js'
+const oNas = client.about.trim()
+const aboutImage = client.aboutImage.trim()
+const quote = client.reviews.at(-1)
+---
+
+{
+  oNas !== '' && (
+    <section>
+      <div class="srodek onas">
+        {aboutImage !== '' && (
+          <img
+            class="onas-zdjecie"
+            src={`/images/${clientId}/${aboutImage}`}
+            alt={client.name}
+            width="800"
+            height="600"
+          />
+        )}
+        <div class="onas-tekst">
+          <h2>O nas</h2>
+          <p>{oNas}</p>
+          {quote && (
+            <blockquote class="onas-cytat">
+              <p>{quote.text}</p>
+              <footer>{quote.author}</footer>
+            </blockquote>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}

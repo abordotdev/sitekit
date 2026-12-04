@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { client, clientId } from '../../lib/active.js'
+import { sortPosts } from '../../lib/posts.js'
+
+if (!client.blog) return Astro.redirect('/')
+
+const modules = import.meta.glob('../../content/blog/**/*.md', { eager: true })
+const posts = sortPosts(
+  Object.entries(modules)
+    .filter(([path]) => path.includes(`/blog/${clientId}/`))
+    .map(([path, mod]) => ({
+      slug: path.split('/').at(-1).replace('.md', ''),
+      ...mod.frontmatter,
+    })),
+)
+const hasPosts = posts.length > 0
+---
+
+<Layout title="Blog">
+  <div class="srodek tresc-strony">
+    <h1>Blog</h1>
+    {!hasPosts && <p>Nie ma jeszcze wpisow.</p>}
+    {
+      hasPosts && (
+        <ul class="pozycje">
+          {posts.map((w) => (
+            <li>
+              <h2>
+                <a href={`/blog/${w.slug}/`}>{w.title}</a>
+              </h2>
+              <p>
+                {w.date} — {w.description}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Layout>

@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { client } from '../lib/active.js'
+import { resolveSections } from '../lib/sections.js'
+import { pickView } from '../templates/registry.js'
+import Hero from '../sections/Hero.astro'
+import Offer from '../sections/Offer.astro'
+import About from '../sections/About.astro'
+import Reviews from '../sections/Reviews.astro'
+import Contact from '../sections/Contact.astro'
+
+const map = { hero: Hero, offer: Offer, about: About, reviews: Reviews, contact: Contact }
+const names = resolveSections(client.homeSections, map)
+const Home = pickView('home', client.template)
+---
+
+<Layout title="Start">
+  {
+    Home ? (
+      <Home />
+    ) : (
+      names.map((n) => {
+        const Section = map[n]
+        return <Section />
+      })
+    )
+  }
+</Layout>

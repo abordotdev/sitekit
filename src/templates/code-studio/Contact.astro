@@ -1,0 +1,196 @@
+---
+import { client } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+const maGodziny = Object.keys(client.hours).length > 0
+---
+
+<style is:inline>
+  .wf-podstrona {
+    padding-block: 8rem 5rem;
+  }
+  .wf-podstrona-eyebrow {
+    display: block;
+    color: var(--wf-cyjan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .wf-podstrona h1 {
+    font-size: clamp(2.2rem, 5vw, 3.75rem);
+    max-width: none;
+    width: max-content;
+    max-width: min(100%, 20ch);
+    margin-bottom: 1rem;
+    line-height: 1.15;
+    padding-bottom: 0.12em;
+    overflow: visible;
+    background: linear-gradient(135deg, var(--wf-bialy) 0%, var(--wf-cyjan) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .wf-kontakt-siatka {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 56rem) {
+    .wf-kontakt-siatka {
+      grid-template-columns: 1fr 1.2fr;
+      align-items: start;
+    }
+  }
+  .wf-kontakt-dane {
+    padding: 2rem;
+    border-radius: var(--wf-promien);
+    background: color-mix(in srgb, var(--wf-bialy) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+  }
+  .wf-kontakt-telefon {
+    font-family: var(--font-headings);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .wf-kontakt-telefon a {
+    color: var(--wf-bialy);
+  }
+  .wf-kontakt-telefon a:hover {
+    color: var(--wf-cyjan);
+  }
+  .wf-kontakt-godziny {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .wf-kontakt-godziny li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.4rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+    color: var(--wf-szary);
+    font-size: 0.95rem;
+  }
+  .wf-kontakt-formularz {
+    display: grid;
+    gap: 1rem;
+    padding: 2rem;
+    border-radius: var(--wf-promien);
+    background: color-mix(in srgb, var(--wf-bialy) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+  }
+  .wf-kontakt-formularz label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--wf-bialy);
+  }
+  .wf-kontakt-formularz input,
+  .wf-kontakt-formularz textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: var(--wf-promien-maly);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 15%, transparent);
+    background: var(--wf-czarny);
+    color: var(--wf-bialy);
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  .wf-kontakt-formularz input:focus,
+  .wf-kontakt-formularz textarea:focus {
+    outline: 2px solid var(--wf-cyjan);
+    outline-offset: 2px;
+  }
+  .wf-kontakt-info {
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    max-width: none;
+  }
+</style>
+
+<section class="wf-podstrona">
+  <div class="wf-srodek">
+    <div class="wf-reveal">
+      <span class="wf-podstrona-eyebrow">Kontakt</span>
+      <h1>Porozmawiajmy</h1>
+      <p>Napisz albo zadzwoń — odpowiadamy zwykle tego samego dnia roboczego.</p>
+    </div>
+
+    <div class="wf-kontakt-siatka">
+      <div class="wf-kontakt-dane wf-reveal">
+        <p class="wf-kontakt-telefon">
+          <a href={`tel:${telefon}`}>{client.phone}</a>
+        </p>
+        <p>
+          <a href={`mailto:${client.email}`}>{client.email}</a>
+        </p>
+        <p>{client.address}</p>
+        {
+          maGodziny && (
+            <ul class="wf-kontakt-godziny">
+              {Object.entries(client.hours).map(([dzien, zakres]) => (
+                <li>
+                  <span>{dzien}</span>
+                  <span>{zakres}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      <form
+        class="wf-kontakt-formularz wf-reveal"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+      >
+        <input type="hidden" name="access_key" value={client.formKey} />
+        <input
+          type="hidden"
+          name="subject"
+          value={`Wiadomość ze strony ${client.name}`}
+        />
+        {
+          client.siteUrl && (
+            <input
+              type="hidden"
+              name="redirect"
+              value={`${client.siteUrl}/dziekujemy/`}
+            />
+          )
+        }
+        <input
+          type="checkbox"
+          name="botcheck"
+          style="display:none"
+          tabindex="-1"
+          autocomplete="off"
+        />
+        <label>
+          Imię i nazwisko
+          <input type="text" name="name" required />
+        </label>
+        <label>
+          Adres e-mail
+          <input type="email" name="email" required />
+        </label>
+        <label>
+          Wiadomość
+          <textarea name="message" rows="6" required></textarea>
+        </label>
+        <button type="submit" class="wf-przycisk">Wyślij</button>
+        <p class="wf-kontakt-info">
+          Wiadomość trafia na skrzynkę {client.name} ({client.email}). Formularz obsługuje
+          Web3Forms.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>

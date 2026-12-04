@@ -1,0 +1,98 @@
+---
+import { client, clientId } from '../../lib/active.js'
+
+const oNas = (client.about || '').trim()
+const aboutImage = (client.aboutImage || '').trim()
+const sciezka = aboutImage ? `/images/${clientId}/${aboutImage}` : ''
+const kroki = [
+  'Dokładny pomiar i spokojna konsultacja w domu',
+  'Dobór profili pod architekturę i budżet',
+  'Montaż warstwowy z dbałością o czystość',
+  'Serwis i regulacja po sezonie grzewczym',
+]
+---
+
+<style is:inline>
+  .hl-onas-siatka {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  @media (min-width: 800px) {
+    .hl-onas-siatka {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 3.5rem;
+    }
+  }
+  .hl-onas-blok p {
+    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    line-height: 1.7;
+    max-width: 38ch;
+    color: var(--hl-szary);
+  }
+  .hl-onas-foto {
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    max-width: 28rem;
+    background: color-mix(in srgb, var(--hl-atrament) 6%, var(--hl-tlo));
+  }
+  .hl-onas-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hl-onas-kroki {
+    margin-top: 3.5rem;
+  }
+  .hl-onas-kroki h2 {
+    font-size: clamp(1.4rem, 2.8vw, 1.85rem);
+    margin-bottom: 1.25rem;
+  }
+</style>
+
+<section class="hl-pod">
+  <div class="hl-srodek">
+    <h1>Ekipa za światłem</h1>
+    <hr class="hl-pod-linia" />
+
+    <div class="hl-onas-siatka">
+      <div>
+        {
+          oNas !== '' && (
+            <div class="hl-onas-blok" data-hl-reveal>
+              <p>{oNas}</p>
+            </div>
+          )
+        }
+      </div>
+      {
+        sciezka !== '' && (
+          <div class="hl-onas-foto" data-hl-reveal>
+            <img
+              src={sciezka}
+              alt={`Wnętrze — ${client.name}`}
+              loading="lazy"
+              width="800"
+              height="1000"
+            />
+          </div>
+        )
+      }
+    </div>
+
+    <div class="hl-onas-kroki" data-hl-reveal>
+      <h2>Jak pracujemy</h2>
+      <ol class="hl-lista-num">
+        {
+          kroki.map((k) => (
+            <li>
+              <div>
+                <h3>{k}</h3>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>

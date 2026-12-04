@@ -1,0 +1,475 @@
+---
+import { client, clientId } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+const uslugi = client.services || []
+const opinie = (client.reviews || []).slice(0, 2)
+const zdjecia = client.photos || []
+const glowne = (client.heroImage || '').trim()
+const sciezka = (plik) => `/images/${clientId}/${plik}`
+
+const miniaturyUslug = [
+  'okno-swiatlo.jpg',
+  'fasada-nowoczesna.jpg',
+  'detal-rama.jpg',
+  'taras-szyby.jpg',
+]
+---
+
+<style is:inline>
+  /* ===== HERO FULL-BLEED ===== */
+  .hl-hero {
+    position: relative;
+    min-height: 100svh;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    color: var(--hl-tlo-2);
+  }
+  .hl-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .hl-hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    transform: scale(1.08);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hl-hero-media img {
+      animation: hl-kenburns 22s ease-out forwards;
+    }
+  }
+  @keyframes hl-kenburns {
+    from {
+      transform: scale(1.08) translate(0, 0);
+    }
+    to {
+      transform: scale(1.18) translate(-1.5%, -1%);
+    }
+  }
+  .hl-hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--hl-atrament) 78%, transparent) 0%,
+        color-mix(in srgb, var(--hl-atrament) 48%, transparent) 42%,
+        color-mix(in srgb, var(--hl-atrament) 28%, transparent) 72%,
+        color-mix(in srgb, var(--hl-atrament) 18%, transparent) 100%
+      ),
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--hl-atrament) 55%, transparent) 0%,
+        transparent 45%
+      );
+    pointer-events: none;
+  }
+  .hl-hero-tresc {
+    position: relative;
+    z-index: 2;
+    width: min(92%, 70rem);
+    margin: 0 auto;
+    padding: 8rem 0 4.5rem;
+  }
+  .hl-hero-marka {
+    font-family: var(--font-headings);
+    font-size: clamp(3rem, 9vw, 5.5rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    color: var(--hl-tlo-2);
+    margin: 0 0 1.15rem;
+    text-shadow: 0 2px 40px color-mix(in srgb, var(--hl-atrament) 25%, transparent);
+  }
+  .hl-hero h1 {
+    font-size: clamp(1.35rem, 2.8vw, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    max-width: 16ch;
+    margin: 0 0 0.9rem;
+    color: color-mix(in srgb, var(--hl-tlo-2) 96%, var(--hl-zloto));
+  }
+  .hl-hero-lead {
+    font-size: 1.05rem;
+    max-width: 36ch;
+    margin-bottom: 1.85rem;
+    color: color-mix(in srgb, var(--hl-tlo-2) 78%, transparent);
+  }
+  .hl-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  /* ===== SECTIONS ===== */
+  .hl-sekcja {
+    padding: 4.75rem clamp(1.25rem, 4vw, 2.5rem);
+  }
+  .hl-sekcja-jasna {
+    background: var(--hl-tlo-2);
+  }
+  .hl-sekcja-nag {
+    margin-bottom: 2.25rem;
+  }
+  .hl-sekcja-nag h2 {
+    margin-bottom: 0.5rem;
+  }
+  .hl-sekcja-nag p {
+    margin: 0;
+    max-width: 38ch;
+  }
+  .hl-sekcja-nag-rzad {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 2.25rem;
+  }
+  .hl-sekcja-nag-rzad .hl-link {
+    font-weight: 650;
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--hl-blekit) 55%, var(--hl-atrament));
+    border-bottom: 1px solid color-mix(in srgb, var(--hl-blekit) 40%, transparent);
+  }
+  .hl-sekcja-nag-rzad .hl-link:hover {
+    color: var(--hl-atrament);
+    border-bottom-color: var(--hl-zloto);
+  }
+
+  /* ===== USŁUGI Z MINIATURAMI ===== */
+  .hl-uslugi {
+    display: grid;
+    gap: 1.15rem;
+  }
+  @media (min-width: 720px) {
+    .hl-uslugi {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.35rem;
+    }
+  }
+  .hl-usluga {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 1.1rem;
+    align-items: start;
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+  @media (min-width: 720px) {
+    .hl-usluga {
+      grid-template-columns: 7rem 1fr;
+      gap: 1.25rem;
+    }
+  }
+  .hl-usluga-foto {
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--hl-atrament) 6%, var(--hl-tlo));
+  }
+  .hl-usluga-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s ease;
+  }
+  .hl-usluga:hover .hl-usluga-foto img {
+    transform: scale(1.07);
+  }
+  .hl-usluga h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.25rem;
+  }
+  .hl-usluga p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .hl-usluga-cena {
+    display: inline-block;
+    margin-top: 0.55rem;
+    font-family: var(--font-headings);
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--hl-zloto) 72%, var(--hl-atrament));
+  }
+
+  /* ===== OPINIE ===== */
+  .hl-opinie {
+    display: grid;
+    gap: 2.5rem;
+    max-width: 40rem;
+  }
+  @media (min-width: 800px) {
+    .hl-opinie {
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      max-width: none;
+    }
+  }
+  .hl-opinia blockquote {
+    margin: 0;
+  }
+  .hl-opinia-tresc {
+    font-family: var(--font-headings);
+    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+    color: var(--hl-atrament);
+    max-width: 22ch;
+    margin: 0 0 1rem;
+  }
+  .hl-opinia-tresc::before {
+    content: '„';
+    color: var(--hl-zloto);
+  }
+  .hl-opinia footer {
+    font-size: 0.9rem;
+    color: var(--hl-szary);
+  }
+
+  /* ===== CTA ===== */
+  .hl-cta {
+    position: relative;
+    padding: 5rem clamp(1.25rem, 4vw, 2.5rem);
+    overflow: hidden;
+    color: var(--hl-tlo-2);
+  }
+  .hl-cta-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .hl-cta-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hl-cta-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--hl-atrament) 82%, transparent) 0%,
+      color-mix(in srgb, var(--hl-atrament) 55%, transparent) 55%,
+      color-mix(in srgb, var(--hl-atrament) 40%, transparent) 100%
+    );
+  }
+  .hl-cta-wew {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 70rem);
+    margin: 0 auto;
+  }
+  .hl-cta h2 {
+    margin-bottom: 0.5rem;
+    color: var(--hl-tlo-2);
+  }
+  .hl-cta > .hl-cta-wew > p {
+    color: color-mix(in srgb, var(--hl-tlo-2) 78%, transparent);
+  }
+  .hl-cta-tel {
+    font-family: var(--font-headings);
+    font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    margin: 1.25rem 0 0.5rem;
+  }
+  .hl-cta-tel a {
+    color: var(--hl-tlo-2);
+  }
+  .hl-cta-tel a:hover {
+    color: color-mix(in srgb, var(--hl-zloto) 70%, var(--hl-tlo-2));
+  }
+  .hl-cta-meta {
+    margin-bottom: 1.75rem;
+    color: color-mix(in srgb, var(--hl-tlo-2) 72%, transparent);
+    font-size: 0.98rem;
+  }
+  .hl-cta-meta a {
+    color: color-mix(in srgb, var(--hl-blekit) 45%, var(--hl-tlo-2));
+  }
+  .hl-cta-akcje {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hl-usluga-foto img {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="hl-hero" aria-label="Start">
+  {
+    glowne !== '' && (
+      <div class="hl-hero-media" aria-hidden="true">
+        <img
+          src={sciezka(glowne)}
+          alt=""
+          width="1920"
+          height="1080"
+          fetchpriority="high"
+        />
+      </div>
+    )
+  }
+  <div class="hl-hero-overlay" aria-hidden="true"></div>
+  <div class="hl-hero-tresc">
+    <p class="hl-hero-marka">{client.name}</p>
+    <h1>{client.tagline}</h1>
+    <p class="hl-hero-lead">{client.subtitle}</p>
+    <div class="hl-hero-cta">
+      <button class="hl-przycisk hl-przycisk-jasny" data-hl-modal-open type="button"
+        >Umów pomiar</button
+      >
+      <a class="hl-przycisk hl-przycisk-obrys-jasny" href={`tel:${telefon}`}
+        >{client.phone}</a
+      >
+    </div>
+  </div>
+</section>
+
+{
+  uslugi.length > 0 && (
+    <section class="hl-sekcja hl-sekcja-jasna" aria-label="Usługi">
+      <div class="hl-srodek">
+        <div class="hl-sekcja-nag" data-hl-reveal>
+          <h2>Co robimy</h2>
+          <p>
+            Prosta oferta — bez katalogowego szumu. Widełki orientacyjne przed pomiarem.
+          </p>
+        </div>
+        <div class="hl-uslugi">
+          {uslugi.map((u, i) => {
+            const mini = miniaturyUslug[i % miniaturyUslug.length]
+            return (
+              <article class="hl-usluga" data-hl-reveal>
+                <div class="hl-usluga-foto">
+                  <img
+                    src={sciezka(mini)}
+                    alt=""
+                    loading="lazy"
+                    width="280"
+                    height="280"
+                  />
+                </div>
+                <div>
+                  <h3>{u.name}</h3>
+                  <p>{u.description}</p>
+                  <span class="hl-usluga-cena">{u.price}</span>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  zdjecia.length > 0 && (
+    <section class="hl-sekcja" aria-label="Realizacje">
+      <div class="hl-srodek">
+        <div class="hl-sekcja-nag-rzad" data-hl-reveal>
+          <div class="hl-sekcja-nag" style="margin:0">
+            <h2>Światło w domu</h2>
+            <p>Wybrane realizacje — okna, tarasy i detale, które robią różnicę.</p>
+          </div>
+          <a class="hl-link" href="/galeria/">
+            Pełna galeria
+          </a>
+        </div>
+        <div class="hl-galeria-siatka" data-hl-reveal>
+          {zdjecia.map((z) => (
+            <button
+              class="hl-galeria-item"
+              type="button"
+              data-hl-lb={sciezka(z.file)}
+              data-hl-alt={z.description}
+              aria-label={z.description}
+            >
+              <img
+                src={sciezka(z.file)}
+                alt={z.description}
+                loading="lazy"
+                width="800"
+                height="600"
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  opinie.length > 0 && (
+    <section class="hl-sekcja hl-sekcja-jasna" aria-label="Opinie">
+      <div class="hl-srodek">
+        <div class="hl-sekcja-nag" data-hl-reveal>
+          <h2>Głosy po montażu</h2>
+          <p>Spokojne słowa od osób, które już mają nowe światło w domu.</p>
+        </div>
+        <div class="hl-opinie">
+          {opinie.map((o) => (
+            <article class="hl-opinia" data-hl-reveal>
+              <blockquote>
+                <p class="hl-opinia-tresc">{o.text}</p>
+                <footer>— {o.author}</footer>
+              </blockquote>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<section class="hl-cta" aria-label="Kontakt">
+  {
+    glowne !== '' && (
+      <div class="hl-cta-bg" aria-hidden="true">
+        <img
+          src={sciezka('taras-szyby.jpg')}
+          alt=""
+          loading="lazy"
+          width="1600"
+          height="900"
+        />
+      </div>
+    )
+  }
+  <div class="hl-cta-wew" data-hl-reveal>
+    <h2>Porozmawiajmy o Twoim domu</h2>
+    <p>Pomiar u Ciebie — bez zobowiązań i bez pośpiechu.</p>
+    <p class="hl-cta-tel">
+      <a href={`tel:${telefon}`}>{client.phone}</a>
+    </p>
+    <p class="hl-cta-meta">
+      <a href={`mailto:${client.email}`}>{client.email}</a>
+      <br />
+      {client.address}
+    </p>
+    <div class="hl-cta-akcje">
+      <button class="hl-przycisk hl-przycisk-jasny" data-hl-modal-open type="button"
+        >Bezpłatny pomiar</button
+      >
+      <a class="hl-przycisk hl-przycisk-obrys-jasny" href="/kontakt/">Napisz wiadomość</a>
+    </div>
+  </div>
+</section>

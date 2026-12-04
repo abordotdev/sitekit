@@ -1,0 +1,584 @@
+/* Style szablonu "sklep". Wczytywane tylko dla tego klienta, POZA warstwa
+   podstaw, wiec nadpisuja src/styles/base.css niezaleznie od kolejnosci.
+   Uzywaj wylacznie zmiennych motywu (var(--kolor-*), var(--czcionka-*))
+   i wartosci z nich wyprowadzonych przez color-mix. */
+
+/* ================= Czcionki (pliki lokalne w public/fonts/) =================
+   Bricolage Grotesque 800 - naglowki, mocny charakterny krój groteskowy.
+   Work Sans (zmienna, 400-700) - tekst, czytelny krój humanistyczny. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-800-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-800-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/work-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/work-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ================= Zmienne wyprowadzone z motywu klienta =================
+   Kazda z ponizszych jest wyliczona z var(--kolor-*) przez color-mix - zero
+   wartosci wpisanych na sztywno. Nadpisuja rowniez kilka zmiennych pomocniczych
+   z podstawy.css (dozwolone: sklep.css jest poza warstwa, wiec zawsze wygrywa). */
+:root {
+  /* cieplejszy, rozowo-koralowy odcien paneli zamiast neutralnego z podstawy */
+  --panel: color-mix(in srgb, var(--color-accent) 10%, var(--color-background));
+  --panel-mocny: color-mix(in srgb, var(--color-primary) 16%, var(--color-background));
+  --panel-opinie: color-mix(in srgb, var(--color-accent) 14%, var(--color-background));
+
+  /* akcent uzywany jako TEKST musi byc przyciemniony wzgledem tla, zeby
+     spelnic kontrast 4.5 - surowy akcent jest tylko do elementow graficznych */
+  --akcent-tekst: color-mix(in srgb, var(--color-accent) 65%, var(--color-text) 35%);
+  /* akcent rozjasniony do uzycia na ciemnym (glownym) tle sekcji - 45% akcentu
+     trzyma kontrast >= 4.5 zarowno na tle sekcji, jak i na jasniejszej karcie
+     wewnatrz niej (--karta-tlo-ciemna), gdzie tego koloru tez uzywamy */
+  --akcent-na-ciemnym: color-mix(
+    in srgb,
+    var(--color-accent) 45%,
+    var(--color-background) 55%
+  );
+
+  /* przygaszony tekst i karty wewnatrz ciemnej sekcji */
+  --tekst-przygaszony-ciemny: color-mix(
+    in srgb,
+    var(--color-background) 78%,
+    var(--color-primary) 22%
+  );
+  --karta-tlo-ciemna: color-mix(
+    in srgb,
+    var(--color-background) 12%,
+    var(--color-primary) 88%
+  );
+  --obwodka-ciemna: color-mix(in srgb, var(--color-background) 25%, transparent);
+
+  /* przejscie zdjecia hero w kolor nastepnej sekcji, zamiast neutralnej nakladki */
+  --nakladka-gora: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  --nakladka-dol: color-mix(in srgb, var(--color-primary) 90%, transparent);
+
+  /* cienie i pierscienie budowane wylacznie z var(--color-text)/var(--color-accent) */
+  --cien-karty: 0 0.6rem 1.4rem color-mix(in srgb, var(--color-text) 16%, transparent);
+  --cien-karty-hover: 0 1rem 2rem color-mix(in srgb, var(--color-text) 24%, transparent);
+
+  /* ikony liniowe jako obrazki SVG w adresie data:, kolorowane przez mask + background-color */
+  --ikona-lisc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20C4 11 10 5 19 5C20 14 14 20 4 20Z'/%3E%3Cpath d='M5 19L14 10'/%3E%3C/svg%3E");
+  --ikona-doniczka: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H18L16.2 20H7.8L6 9Z'/%3E%3Cpath d='M4.5 9H19.5'/%3E%3Cpath d='M9 6C9 4.4 15 4.4 15 6'/%3E%3C/svg%3E");
+  --ikona-bukiet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21V12'/%3E%3Cpath d='M12 12L7 4'/%3E%3Cpath d='M12 12V3'/%3E%3Cpath d='M12 12L17 4'/%3E%3Cpath d='M8.5 16H15.5'/%3E%3Ccircle cx='7' cy='4' r='1.3' fill='black' stroke='none'/%3E%3Ccircle cx='12' cy='3' r='1.3' fill='black' stroke='none'/%3E%3Ccircle cx='17' cy='4' r='1.3' fill='black' stroke='none'/%3E%3C/svg%3E");
+  --ikona-konewka: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11H12V19H3V11Z'/%3E%3Cpath d='M12 12L20 9'/%3E%3Cpath d='M19 6.3L21.3 4'/%3E%3Cpath d='M17.3 8L19.3 6'/%3E%3Cpath d='M6 8C6 6.3 9.5 6.3 9.5 8'/%3E%3C/svg%3E");
+  --ikona-nozyce: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='2.3'/%3E%3Ccircle cx='6' cy='18' r='2.3'/%3E%3Cpath d='M7.8 7.3L20 19'/%3E%3Cpath d='M7.8 16.7L20 5'/%3E%3C/svg%3E");
+  --ikona-nasiono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4C16.5 8 16.5 16 12 20C7.5 16 7.5 8 12 4Z'/%3E%3Cpath d='M12 8V16'/%3E%3C/svg%3E");
+  /* fala oddzielajaca zdjecie hero od kolejnej sekcji */
+  --ksztalt-fala: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20L0 9C15 1 35 1 50 9C65 17 85 17 100 7L100 20Z'/%3E%3C/svg%3E");
+}
+
+/* ================= Podstawy typografii ================= */
+body {
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+strong {
+  font-weight: 700;
+}
+
+/* ================= Nadkreślenia sekcji =================
+   Wspolny wyglad: male, rozstrzelone litery nad naglowkiem. Umieszczone jako
+   ::before na kontenerze OTACZAJACYM naglowek (nie na samym h1/h2), zeby nie
+   dublowac tresci w nazwie dostepnej naglowka dla czytnikow ekranu. */
+.hero-tresc::before,
+main > section:has(.uslugi)::before,
+main > section:has(.onas)::before,
+main > section:has(.opinie-siatka)::before,
+main > section:has(.kontakt-panel)::before,
+.tresc-strony:has(.uslugi)::before,
+.tresc-strony:has(.pozycje)::before,
+.tresc-strony:has(.onas)::before,
+.tresc-strony:has(.formularz)::before,
+.tresc-strony:has(.galeria)::before {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  margin-bottom: var(--odstep-sm);
+}
+.hero-tresc::before {
+  content: 'Rodzinna kwiaciarnia i ogrodnictwo · Łódź';
+  color: var(--akcent-na-ciemnym);
+}
+main > section:has(.uslugi)::before {
+  content: 'Zakres oferty';
+  color: var(--akcent-na-ciemnym);
+}
+main > section:has(.onas)::before {
+  content: 'Poznaj nas';
+  color: var(--akcent-tekst);
+}
+main > section:has(.opinie-siatka)::before {
+  content: 'Opinie klientów';
+  color: var(--akcent-tekst);
+}
+main > section:has(.kontakt-panel)::before {
+  content: 'Odwiedź nas';
+  color: var(--akcent-na-ciemnym);
+}
+.tresc-strony:has(.uslugi)::before {
+  content: 'Cennik';
+  color: var(--akcent-tekst);
+}
+.tresc-strony:has(.pozycje)::before {
+  content: 'Asortyment';
+  color: var(--akcent-tekst);
+}
+.tresc-strony:has(.onas)::before {
+  content: 'Nasza historia';
+  color: var(--akcent-tekst);
+}
+.tresc-strony:has(.formularz)::before {
+  content: 'Napisz do nas';
+  color: var(--akcent-tekst);
+}
+.tresc-strony:has(.galeria)::before {
+  content: 'Z naszej pracowni';
+  color: var(--akcent-tekst);
+}
+
+/* ================= Nagłówek strony ================= */
+.naglowek {
+  border-bottom: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.naglowek strong {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.menu-szeroki a {
+  font-weight: 600;
+  position: relative;
+}
+.menu-szeroki a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -0.3rem;
+  height: 0.15rem;
+  background: var(--color-accent);
+  transition: right 0.2s ease;
+}
+.menu-szeroki a:hover::after,
+.menu-szeroki a:focus-visible::after {
+  right: 0;
+}
+.menu-waski summary:hover,
+.menu-waski summary:focus-visible {
+  border-color: var(--color-accent);
+}
+
+/* ================= Skupienie klawiatury: wyrazisty pierscien ================= */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 0.2rem;
+}
+
+/* ================= Przyciski ================= */
+.przycisk {
+  font-weight: 700;
+  box-shadow: var(--cien-karty);
+}
+.przycisk:hover {
+  box-shadow: var(--cien-karty-hover);
+  transform: translateY(-0.15rem);
+}
+.przycisk-obrys {
+  border-width: 2px;
+  font-weight: 700;
+}
+
+/* ================= Sekcja główna (hero) ================= */
+.hero--zdjecie {
+  isolation: isolate;
+}
+.hero h1 {
+  text-shadow: 0 0.2rem 0.8rem color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+/* Fala na styku zdjecia hero z kolejna sekcja: zdjecie "wchodzi" w kolor
+   nastepnego pasa (--panel), zamiast konczyc sie prosta krawedzia. */
+.hero--zdjecie::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: clamp(2.25rem, 6vw, 4.5rem);
+  background: var(--panel);
+  mask-image: var(--ksztalt-fala);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-image: var(--ksztalt-fala);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* ================= Pasek asortymentu pod hero ================= */
+.pasek-grafiku {
+  border-bottom: none;
+}
+.pasek-grafiku-lista li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-width: 2px;
+  font-weight: 600;
+}
+.pasek-grafiku-lista li::before {
+  content: '';
+  display: block;
+  flex: 0 0 auto;
+  width: 1.05rem;
+  height: 1.05rem;
+  background-color: var(--akcent-tekst);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+.pasek-grafiku-lista li:nth-child(1)::before {
+  mask-image: var(--ikona-bukiet);
+  -webkit-mask-image: var(--ikona-bukiet);
+}
+.pasek-grafiku-lista li:nth-child(2)::before {
+  mask-image: var(--ikona-lisc);
+  -webkit-mask-image: var(--ikona-lisc);
+}
+.pasek-grafiku-lista li:nth-child(3)::before {
+  mask-image: var(--ikona-doniczka);
+  -webkit-mask-image: var(--ikona-doniczka);
+}
+.pasek-grafiku-lista li:nth-child(4)::before {
+  mask-image: var(--ikona-nasiono);
+  -webkit-mask-image: var(--ikona-nasiono);
+}
+.pasek-grafiku-lista li:nth-child(5)::before {
+  mask-image: var(--ikona-nozyce);
+  -webkit-mask-image: var(--ikona-nozyce);
+}
+
+/* ================= Kafelki oferty / asortymentu (jasne, domyslne) =================
+   Dotyczy .uslugi i .pozycje wszedzie tam, gdzie NIE sa w ciemnej sekcji
+   strony glownej (patrz nizej sekcja ciemna). */
+.uslugi li,
+.pozycje li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 1.35rem;
+  border-width: 2px;
+  box-shadow: var(--cien-karty);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+.uslugi li:hover,
+.pozycje li:hover,
+.uslugi li:focus-within,
+.pozycje li:focus-within {
+  transform: translateY(-0.3rem);
+  box-shadow:
+    var(--cien-karty-hover),
+    0 0 0 3px var(--color-background),
+    0 0 0 5px var(--color-accent);
+}
+.uslugi li::before,
+.pozycje li::before {
+  content: '';
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: var(--odstep-sm);
+  background-color: var(--akcent-tekst);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+.uslugi li:nth-child(1)::before {
+  mask-image: var(--ikona-bukiet);
+  -webkit-mask-image: var(--ikona-bukiet);
+}
+.uslugi li:nth-child(2)::before {
+  mask-image: var(--ikona-lisc);
+  -webkit-mask-image: var(--ikona-lisc);
+}
+.uslugi li:nth-child(3)::before {
+  mask-image: var(--ikona-doniczka);
+  -webkit-mask-image: var(--ikona-doniczka);
+}
+.uslugi li:nth-child(4)::before {
+  mask-image: var(--ikona-konewka);
+  -webkit-mask-image: var(--ikona-konewka);
+}
+.pozycje li:nth-child(1)::before {
+  mask-image: var(--ikona-bukiet);
+  -webkit-mask-image: var(--ikona-bukiet);
+}
+.pozycje li:nth-child(2)::before {
+  mask-image: var(--ikona-lisc);
+  -webkit-mask-image: var(--ikona-lisc);
+}
+.pozycje li:nth-child(3)::before {
+  mask-image: var(--ikona-doniczka);
+  -webkit-mask-image: var(--ikona-doniczka);
+}
+.pozycje li:nth-child(4)::before {
+  mask-image: var(--ikona-nasiono);
+  -webkit-mask-image: var(--ikona-nasiono);
+}
+.pozycje li:nth-child(5)::before {
+  mask-image: var(--ikona-nozyce);
+  -webkit-mask-image: var(--ikona-nozyce);
+}
+.cena {
+  font-weight: 800;
+  color: var(--akcent-tekst);
+}
+.dodatkowe {
+  color: var(--akcent-tekst);
+}
+
+/* ================= Sekcja Oferta na stronie głównej: ciemny, mocny blok =================
+   Jedyna pelna, glumboka i ciemna sekcja z wybitym jasnym tekstem - patrz
+   jezyk-wizualny.md. Docelowo cala szerokosc, oddzielona kolorem a nie kreska. */
+main > section:has(.uslugi) {
+  background: var(--color-primary);
+  color: var(--color-background);
+  padding-block: var(--odstep-2xl);
+  --tekst-przygaszony: var(--tekst-przygaszony-ciemny);
+}
+main > section:has(.uslugi) .uslugi li {
+  background: var(--karta-tlo-ciemna);
+  border-color: var(--obwodka-ciemna);
+}
+main > section:has(.uslugi) .uslugi li::before {
+  background-color: var(--akcent-na-ciemnym);
+}
+main > section:has(.uslugi) .uslugi li:hover,
+main > section:has(.uslugi) .uslugi li:focus-within {
+  box-shadow:
+    var(--cien-karty-hover),
+    0 0 0 3px var(--color-primary),
+    0 0 0 5px var(--akcent-na-ciemnym);
+}
+main > section:has(.uslugi) .cena,
+main > section:has(.uslugi) .dodatkowe {
+  color: var(--akcent-na-ciemnym);
+}
+
+/* ================= O nas ================= */
+main > section:has(.onas) {
+  background: var(--panel);
+  padding-block: var(--odstep-2xl);
+}
+.onas-zdjecie {
+  border-radius: 3.5rem 1.25rem 3.5rem 1.25rem / 1.25rem 3.5rem 1.25rem 3.5rem;
+  box-shadow: var(--cien-karty);
+}
+.onas-cytat {
+  border-width: 2px;
+  box-shadow: var(--cien-karty);
+}
+blockquote::before {
+  color: var(--akcent-tekst);
+}
+blockquote footer {
+  color: var(--akcent-tekst);
+}
+
+/* ================= Opinie ================= */
+main > section:has(.opinie-siatka) {
+  background: var(--panel-opinie);
+  padding-block: var(--odstep-2xl);
+}
+.opinie-siatka > blockquote {
+  background: var(--color-background);
+  border-width: 2px;
+  border-radius: 1.35rem;
+  box-shadow: var(--cien-karty);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.opinie-siatka > blockquote:hover {
+  transform: translateY(-0.25rem);
+  box-shadow: var(--cien-karty-hover);
+}
+
+/* ================= Kontakt: drugi ciemny, mocny blok =================
+   Sekcja w tle glownym, formularz/dane pluwaja jako jasna karta na wierzchu. */
+main > section:has(.kontakt-panel) {
+  background: var(--color-primary);
+  color: var(--color-background);
+  padding-block: var(--odstep-2xl);
+}
+.kontakt-panel {
+  background: var(--color-background);
+  color: var(--color-text);
+  border: none;
+  box-shadow: var(--cien-karty-hover);
+  border-radius: 2rem;
+}
+.kontakt-godziny li {
+  border-bottom-color: var(--obwodka);
+}
+.duzy-telefon a {
+  font-weight: 800;
+}
+
+/* ================= Galeria: kafelki roznej wielkosci ================= */
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 8.5rem;
+  grid-auto-flow: dense;
+  gap: var(--odstep-sm);
+}
+.galeria img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 1.15rem;
+  box-shadow: var(--cien-karty);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.galeria img:hover,
+.galeria img:focus-visible {
+  transform: scale(1.02);
+  box-shadow:
+    var(--cien-karty-hover),
+    0 0 0 3px var(--color-background),
+    0 0 0 6px var(--color-accent);
+  position: relative;
+  z-index: 1;
+}
+.galeria img:nth-child(1) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+@media (min-width: 40rem) {
+  .galeria {
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 10rem;
+  }
+  .galeria img:nth-child(5) {
+    grid-column: span 2;
+  }
+}
+
+/* ================= Formularz kontaktowy ================= */
+.formularz input[type='text'],
+.formularz input[type='email'],
+.formularz textarea {
+  border-width: 2px;
+  border-radius: 0.9rem;
+}
+.formularz input[type='text']:focus-visible,
+.formularz input[type='email']:focus-visible,
+.formularz textarea:focus-visible {
+  border-color: var(--color-accent);
+}
+
+/* ================= Stopka ================= */
+.stopka {
+  border-top: 0.35rem solid var(--color-accent);
+}
+
+/* ================= Ruch przy przewijaniu: dodatkowe stopniowanie =================
+   Animacja bazowa (pojawienie, animation-timeline: view()) i wylaczenie przez
+   prefers-reduced-motion sa juz w podstawy.css - tutaj tylko stopniujemy karty. */
+@media (prefers-reduced-motion: no-preference) {
+  .uslugi li:nth-child(2),
+  .pozycje li:nth-child(2),
+  .galeria img:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .uslugi li:nth-child(3),
+  .pozycje li:nth-child(3),
+  .galeria img:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .uslugi li:nth-child(4),
+  .pozycje li:nth-child(4),
+  .galeria img:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .pozycje li:nth-child(5),
+  .galeria img:nth-child(5) {
+    animation-delay: 0.32s;
+  }
+  .galeria img {
+    animation: pojawienie 0.6s ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 20%;
+  }
+}
+
+/* ================= Ekrany waskie: nic nie wychodzi poza szerokosc ================= */
+@media (max-width: 26rem) {
+  .hero-tresc::before,
+  main > section:has(.uslugi)::before,
+  main > section:has(.onas)::before,
+  main > section:has(.opinie-siatka)::before,
+  main > section:has(.kontakt-panel)::before,
+  .tresc-strony:has(.uslugi)::before,
+  .tresc-strony:has(.pozycje)::before,
+  .tresc-strony:has(.onas)::before,
+  .tresc-strony:has(.formularz)::before,
+  .tresc-strony:has(.galeria)::before {
+    letter-spacing: 0.14em;
+  }
+}

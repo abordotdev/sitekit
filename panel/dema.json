@@ -1,0 +1,165 @@
+{
+  "generated": "2026-09-12T10:17:06.878Z",
+  "tryb": "local",
+  "panelPort": 4300,
+  "demos": [
+    {
+      "id": "tapin",
+      "name": "Tapin",
+      "tagline": "Piszesz raz. Wysyłasz gdzie chcesz.",
+      "colors": {
+        "primary": "#526a80",
+        "accent": "#c5e2df",
+        "background": "#e8e9ec"
+      },
+      "template": "pearl",
+      "industry": "Aplikacja dla studia",
+      "port": 4310,
+      "url": "http://127.0.0.1:4310/"
+    },
+    {
+      "id": "windows",
+      "name": "LightSide",
+      "tagline": "Światło, które buduje dom",
+      "subtitle": "Okna, moskitiery i montaż — nowoczesny luksus ciszy i ciepła, od pierwszego pomiaru po regulację.",
+      "colors": {
+        "primary": "#C4A574",
+        "accent": "#8BAFC0",
+        "background": "#F7F4EF",
+        "text": "#1A1F26"
+      },
+      "template": "window",
+      "industry": "Okna i moskitiery",
+      "port": 4301,
+      "url": "http://127.0.0.1:4301/"
+    },
+    {
+      "id": "social-media",
+      "name": "SocialLab",
+      "tagline": "Treści, które zatrzymują scroll",
+      "subtitle": "Tworzymy posty, Reelsy i kampanie social media, które budują markę i przynoszą konkretne efekty.",
+      "colors": {
+        "primary": "#5E4B8A",
+        "accent": "#E8B4C8",
+        "background": "#FAF7FC",
+        "text": "#2A2A2A"
+      },
+      "template": "social-lab",
+      "industry": "Social media",
+      "port": 4302,
+      "url": "http://127.0.0.1:4302/"
+    },
+    {
+      "id": "web-studio",
+      "name": "WebForge Studio",
+      "tagline": "Strony, które sprzedają",
+      "subtitle": "Projektujemy i wdrażamy nowoczesne strony internetowe dla firm, które chcą się wyróżnić.",
+      "colors": {
+        "primary": "#6BB8E8",
+        "accent": "#2B7FB8",
+        "background": "#121C26",
+        "text": "#EEF6FC"
+      },
+      "template": "code-studio",
+      "industry": "Strony WWW",
+      "port": 4303,
+      "url": "http://127.0.0.1:4303/"
+    },
+    {
+      "id": "webforge-reference",
+      "name": "NeonByte Studio",
+      "tagline": "Strony, które sprzedają",
+      "subtitle": "Projektujemy i wdrażamy nowoczesne strony internetowe dla firm, które chcą się wyróżnić.",
+      "colors": {
+        "primary": "#7B2CBF",
+        "accent": "#00F5D4",
+        "background": "#0B0C10",
+        "text": "#F7F7F7"
+      },
+      "template": "code-studio-reference",
+      "industry": "Strony WWW",
+      "port": 4304,
+      "url": "http://127.0.0.1:4304/"
+    },
+    {
+      "id": "atelier",
+      "name": "Atelier",
+      "tagline": "Digital Design Boutique",
+      "subtitle": "Projektujemy strony i doświadczenia cyfrowe z naciskiem na estetykę, ruch i precyzję.",
+      "colors": {
+        "primary": "#E8A87C",
+        "accent": "#F0EDE6",
+        "background": "#0B0B0D",
+        "text": "#F0EDE6"
+      },
+      "template": "atelier",
+      "industry": "Agencja WWW · boutique",
+      "port": 4308,
+      "url": "http://127.0.0.1:4308/"
+    },
+    {
+      "id": "aura",
+      "name": "Aura",
+      "tagline": "Content that moves",
+      "subtitle": "YouTube, rolki i social — produkujemy treści, które zatrzymują scroll i budują markę.",
+      "colors": {
+        "primary": "#3B82F6",
+        "accent": "#E8EEF8",
+        "background": "#050508",
+        "text": "#F2F4F8"
+      },
+      "template": "aura",
+      "industry": "YT · Rolki · Social",
+      "port": 4309,
+      "url": "http://127.0.0.1:4309/"
+    },
+    {
+      "id": "pilates",
+      "name": "Rdzeń Studio Pilates",
+      "tagline": "Znajdź swój rdzeń",
+      "subtitle": "Kameralne zajęcia pilatesu w centrum Poznania — dla każdego ciała i każdego wieku.",
+      "colors": {
+        "primary": "#1F5C3F",
+        "accent": "#E3A730",
+        "background": "#EAF0E3",
+        "text": "#16241B"
+      },
+      "template": "classic",
+      "industry": "Pilates / fitness",
+      "port": 4305,
+      "url": "http://127.0.0.1:4305/"
+    },
+    {
+      "id": "physiotherapist",
+      "name": "Fizjoterapia Kompas",
+      "tagline": "Terapia, która szuka przyczyny, nie tylko gasi ból",
+      "subtitle": "Gabinet fizjoterapii w centrum Gdańska — terapia manualna, masaż i zajęcia grupowe dla każdego wieku.",
+      "colors": {
+        "primary": "#1C6E8C",
+        "accent": "#2CA6A6",
+        "background": "#F3F8FA",
+        "text": "#16242C"
+      },
+      "template": "classic",
+      "industry": "Fizjoterapia",
+      "port": 4306,
+      "url": "http://127.0.0.1:4306/"
+    },
+    {
+      "id": "shop",
+      "name": "Kwiaciarnia i Ogrodnictwo Zielna Grzęda",
+      "tagline": "Kwiaty i rośliny prosto z Kwiatowej",
+      "subtitle": "Rodzinny sklep ogrodniczy i kwiaciarnia w centrum Łodzi — bez wysyłki, tylko na miejscu.",
+      "colors": {
+        "primary": "#4A1B3D",
+        "accent": "#E63950",
+        "background": "#FBF3E8",
+        "text": "#241014"
+      },
+      "template": "classic",
+      "industry": "Sklep / kwiaciarnia",
+      "port": 4307,
+      "url": "http://127.0.0.1:4307/"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+---
+import { client } from '../lib/active.js'
+import { pickLayout } from '../templates/registry.js'
+
+const Layout = pickLayout(client.template)
+const { title } = Astro.props
+---
+
+<Layout title={title}>
+  <slot />
+</Layout>

@@ -1,0 +1,23 @@
+---
+import { client } from '../lib/active.js'
+const maUslugi = client.services.length > 0
+---
+
+{
+  maUslugi && (
+    <section>
+      <div class="srodek">
+        <h2>Oferta</h2>
+        <ul class="uslugi">
+          {client.services.map((u) => (
+            <li>
+              <h3>{u.name}</h3>
+              <p>{u.description}</p>
+              <p class="cena">{u.price}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

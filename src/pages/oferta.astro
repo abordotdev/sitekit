@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { client } from '../lib/active.js'
+import { pickView } from '../templates/registry.js'
+
+const Offer = pickView('offer', client.template)
+const hasServices = client.services.length > 0
+---
+
+<Layout title="Oferta">
+  {
+    Offer ? (
+      <Offer />
+    ) : (
+      <div class="srodek tresc-strony">
+        <h1>Oferta i cennik</h1>
+        {hasServices && (
+          <ul class="uslugi">
+            {client.services.map((u) => (
+              <li>
+                <h2>{u.name}</h2>
+                <p>{u.description}</p>
+                <p class="cena">{u.price}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )
+  }
+</Layout>

@@ -1,0 +1,4 @@
+/* Style szablonu "example". Wczytywane tylko dla tego klienta, POZA warstwa
+   podstaw, wiec nadpisuja src/styles/base.css niezaleznie od kolejnosci.
+   Uzywaj wylacznie zmiennych motywu (var(--kolor-*), var(--czcionka-*))
+   i wartosci z nich wyprowadzonych przez color-mix. */

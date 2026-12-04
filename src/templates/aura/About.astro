@@ -1,0 +1,251 @@
+---
+import { client } from '../../lib/active.js'
+
+const zespol = [
+  { imie: 'Lena', rola: 'director', foto: '/images/aura/carousel-5.jpg' },
+  { imie: 'Adam', rola: 'motion / edit', foto: '/images/aura/carousel-6.jpg' },
+]
+const liczby = [
+  { n: '8', e: 'lat w produkcji' },
+  { n: '120+', e: 'sesji contentu' },
+  { n: '40', e: 'marek w obiegu' },
+]
+---
+
+<style is:inline>
+  .au-page {
+    padding: 8rem 0 5rem;
+  }
+  .au-onas-hero {
+    display: grid;
+    gap: 2.5rem;
+    margin-bottom: 4rem;
+  }
+  @media (min-width: 64rem) {
+    .au-onas-hero {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+    }
+  }
+  .au-page h1 {
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    margin-bottom: 1.25rem;
+    text-shadow: 0 0 40px color-mix(in srgb, var(--au-blue) 25%, transparent);
+  }
+  .au-onas-copy {
+    max-width: 46ch;
+    font-size: 1.1rem;
+    margin-bottom: 1.75rem;
+  }
+  .au-onas-kadr-wrap {
+    --glow-x: -6%;
+    --glow-top: 94%;
+    --glow-h: 28%;
+  }
+  .au-onas-kadr {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: none;
+    border-radius: 4px;
+    transform: perspective(1100px) rotateY(14deg) rotateX(3deg);
+    box-shadow:
+      -1.25rem 2rem 4rem color-mix(in srgb, #000 60%, transparent),
+      0 0 48px color-mix(in srgb, var(--au-blue) 22%, transparent),
+      0 0 80px color-mix(in srgb, var(--au-blue) 12%, transparent);
+  }
+  .au-onas-kadr img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.7) contrast(1.1) brightness(0.7);
+  }
+  .au-onas-kadr::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(5, 5, 8, 0.55), transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.25), transparent 45%);
+    box-shadow: inset 0 0 28px color-mix(in srgb, var(--au-blue) 16%, transparent);
+  }
+  .au-marquee {
+    overflow: hidden;
+    border-top: 1px solid var(--au-line);
+    border-bottom: 1px solid var(--au-line);
+    padding: 0.85rem 0;
+    margin: 0 0 3rem;
+  }
+  .au-marquee-track {
+    display: flex;
+    gap: 2rem;
+    white-space: nowrap;
+    font-family: var(--font-headings);
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--au-blue);
+    animation: au-onas-marquee 22s linear infinite;
+  }
+  @keyframes au-onas-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .au-liczby {
+    display: grid;
+    gap: 1.5rem;
+    margin: 3rem 0 4rem;
+    border-top: 1px solid var(--au-line);
+    border-bottom: 1px solid var(--au-line);
+    padding: 2rem 0;
+  }
+  @media (min-width: 48rem) {
+    .au-liczby {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .au-liczba strong {
+    display: block;
+    font-family: var(--font-headings);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    color: var(--au-blue);
+  }
+  .au-zespol {
+    display: grid;
+    gap: 2.25rem;
+  }
+  @media (min-width: 48rem) {
+    .au-zespol {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .au-osoba {
+    border: none;
+  }
+  .au-osoba-foto {
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow:
+      0 1.25rem 2.5rem color-mix(in srgb, #000 50%, transparent),
+      0 0 36px color-mix(in srgb, var(--au-blue) 18%, transparent);
+  }
+  .au-osoba img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.65) contrast(1.08) brightness(0.68);
+  }
+  .au-osoba div {
+    padding: 1rem 1.1rem 1.25rem;
+  }
+  .au-osoba h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+  }
+  .au-opinie {
+    margin-top: 4rem;
+  }
+  .au-opinia {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--au-line);
+  }
+  .au-opinia:last-child {
+    border-bottom: 1px solid var(--au-line);
+  }
+  .au-opinia p {
+    color: var(--au-paper);
+    max-width: 48ch;
+    margin-bottom: 0.6rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .au-onas-kadr-wrap,
+    .au-osoba {
+      transform: none;
+    }
+  }
+</style>
+
+<section class="au-page">
+  <div class="au-srodek">
+    <div class="au-onas-hero">
+      <div>
+        <span class="au-label">O nas</span>
+        <h1>Aura</h1>
+        <p class="au-onas-copy">{client.about}</p>
+        <a class="au-przycisk" href="/kontakt/">Dołącz / napisz</a>
+      </div>
+      <div
+        class="au-onas-kadr-wrap au-glow-floor"
+        data-au-float
+        data-amp="12"
+        data-phase="0"
+      >
+        <figure class="au-onas-kadr">
+          <img src="/images/aura/carousel-2.jpg" alt="" loading="lazy" />
+        </figure>
+      </div>
+    </div>
+
+    <div class="au-marquee" aria-hidden="true">
+      <div class="au-marquee-track">
+        <span>Born in motion — Born in motion — Born in motion — Born in motion —</span>
+        <span>Born in motion — Born in motion — Born in motion — Born in motion —</span>
+      </div>
+    </div>
+
+    <div class="au-liczby">
+      {
+        liczby.map((l) => (
+          <div class="au-liczba">
+            <strong>{l.n}</strong>
+            <p>{l.e}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <span class="au-label">Zespół</span>
+    <h2 style="font-size:clamp(2rem,4vw,3rem);margin-bottom:1.5rem">Ludzie za kadrem</h2>
+    <div class="au-zespol">
+      {
+        zespol.map((o, i) => (
+          <article
+            class="au-osoba au-glow-floor au-glow-floor--low"
+            data-au-float
+            data-amp="10"
+            data-phase={i + 1}
+          >
+            <div class="au-osoba-foto">
+              <img src={o.foto} alt="" loading="lazy" />
+            </div>
+            <div>
+              <h2>{o.imie}</h2>
+              <p>{o.rola}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      client.reviews.length > 0 && (
+        <div class="au-opinie">
+          <span class="au-label">Klienci</span>
+          {client.reviews.map((op) => (
+            <blockquote class="au-opinia">
+              <p>{op.tresc}</p>
+              <cite>{op.autor}</cite>
+            </blockquote>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import { startFloat } from './float.js'
+  startFloat()
+</script>

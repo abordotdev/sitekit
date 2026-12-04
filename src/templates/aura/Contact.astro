@@ -1,0 +1,196 @@
+---
+import { client } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+---
+
+<style is:inline>
+  .au-page {
+    padding: 8rem 0 5rem;
+    position: relative;
+  }
+  .au-kontakt-grid {
+    display: grid;
+    gap: 3rem;
+    position: relative;
+    z-index: 1;
+    max-width: 36rem;
+  }
+  .au-page h1 {
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    margin-bottom: 1.25rem;
+    text-shadow: 0 0 40px color-mix(in srgb, var(--au-blue) 28%, transparent);
+  }
+  .au-kontakt-meta a,
+  .au-kontakt-meta p {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 1.15rem;
+  }
+  /* mikro-światełka — dryf jak kawałki kuli, bez składania */
+  .au-kontakt-sparks {
+    position: absolute;
+    inset: -8% -4% -4%;
+    width: auto;
+    height: auto;
+    pointer-events: none;
+    z-index: 0;
+    mix-blend-mode: screen;
+  }
+  .au-form {
+    margin-top: 2.5rem;
+    display: grid;
+    gap: 1rem;
+    max-width: 32rem;
+    position: relative;
+    z-index: 1;
+  }
+  .au-form label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--au-mute);
+  }
+  .au-form input,
+  .au-form textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--au-line);
+    background: color-mix(in srgb, #050508 70%, transparent);
+    color: var(--au-paper);
+    font: inherit;
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .au-form input:focus,
+  .au-form textarea:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--au-blue) 55%, var(--au-line));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--au-blue) 35%, transparent),
+      0 0 18px color-mix(in srgb, var(--au-blue) 20%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .au-kontakt-sparks {
+      display: none;
+    }
+  }
+</style>
+
+<section class="au-page">
+  <canvas class="au-kontakt-sparks" data-au-kontakt-sparks aria-hidden="true"></canvas>
+  <div class="au-srodek au-kontakt-grid">
+    <div>
+      <span class="au-label">Kontakt</span>
+      <h1>Napisz do Aura</h1>
+      <div class="au-kontakt-meta">
+        <a href={`tel:${telefon}`}>{client.phone}</a>
+        <a href={`mailto:${client.email}`}>{client.email}</a>
+        <p>{client.address}</p>
+      </div>
+      <form class="au-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value={client.formKey} />
+        <input type="hidden" name="subject" value={`Wiadomość — ${client.name}`} />
+        <input
+          type="checkbox"
+          name="botcheck"
+          style="display:none"
+          tabindex="-1"
+          autocomplete="off"
+        />
+        <label>Imię<input type="text" name="name" required /></label>
+        <label>E-mail<input type="email" name="email" required /></label>
+        <label>Wiadomość<textarea name="message" rows="5" required></textarea></label>
+        <button class="au-przycisk" type="submit">Wyślij</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const canvas = document.querySelector('[data-au-kontakt-sparks]')
+  const page = document.querySelector('.au-page')
+
+  if (!reduce && canvas && page) {
+    const ctx = canvas.getContext('2d')
+    const COUNT = 28
+    const dots = []
+    let running = true
+
+    function resize() {
+      const r = page.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+      canvas.width = Math.max(1, Math.floor(r.width * dpr))
+      canvas.height = Math.max(1, Math.floor(r.height * dpr))
+      canvas.style.width = `${r.width}px`
+      canvas.style.height = `${r.height}px`
+    }
+    resize()
+    window.addEventListener('resize', resize, { passive: true })
+    document.addEventListener('visibilitychange', () => {
+      running = !document.hidden
+      if (running) requestAnimationFrame(frame)
+    })
+
+    for (let i = 0; i < COUNT; i++) {
+      dots.push({
+        x: Math.random(),
+        y: Math.random(),
+        z: 0.35 + Math.random() * 0.65,
+        vx: (Math.random() - 0.5) * 0.00018,
+        vy: (Math.random() - 0.5) * 0.00018,
+        phase: Math.random() * Math.PI * 2,
+        size: 0.6 + Math.random() * 1.8,
+        bright: 0.35 + Math.random() * 0.55,
+      })
+    }
+
+    function frame(now) {
+      if (!running) return
+      const t = now * 0.001
+      const w = canvas.width
+      const h = canvas.height
+      ctx.clearRect(0, 0, w, h)
+      ctx.globalCompositeOperation = 'lighter'
+
+      for (const d of dots) {
+        d.x += d.vx
+        d.y += d.vy
+        const bobX = Math.sin(t * 0.35 + d.phase) * 0.012
+        const bobY = Math.cos(t * 0.28 + d.phase * 1.3) * 0.018
+        if (d.x < -0.05) d.x = 1.05
+        if (d.x > 1.05) d.x = -0.05
+        if (d.y < -0.05) d.y = 1.05
+        if (d.y > 1.05) d.y = -0.05
+
+        const px = (d.x + bobX) * w
+        const py = (d.y + bobY) * h
+        const r = d.size * d.z * (window.devicePixelRatio || 1) * 1.4
+        const pulse = 0.7 + 0.3 * Math.sin(t * 1.1 + d.phase)
+        const a = d.bright * pulse * (0.45 + d.z * 0.55)
+
+        const g = ctx.createRadialGradient(px, py, 0, px, py, r * 4)
+        g.addColorStop(0, `rgba(186, 230, 253, ${0.85 * a})`)
+        g.addColorStop(0.35, `rgba(59, 130, 246, ${0.45 * a})`)
+        g.addColorStop(1, 'rgba(37, 99, 235, 0)')
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.arc(px, py, r * 4, 0, Math.PI * 2)
+        ctx.fill()
+
+        ctx.fillStyle = `rgba(224, 242, 254, ${0.9 * a})`
+        ctx.beginPath()
+        ctx.arc(px, py, Math.max(0.6, r * 0.45), 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      ctx.globalCompositeOperation = 'source-over'
+      requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  }
+</script>

@@ -1,0 +1,250 @@
+---
+import { client } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+const maGodziny = Object.keys(client.hours).length > 0
+---
+
+<style is:inline>
+  .sl-pod {
+    padding-block: 1.5rem 3.5rem;
+  }
+  .sl-pod-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .sl-pod-badge {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 2.5px solid var(--sl-czarny);
+    background: var(--sl-gradient-brand);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .sl-pod-top h1 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    margin: 0;
+  }
+  .sl-kontakt-chat {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 56rem) {
+    .sl-kontakt-chat {
+      grid-template-columns: 1fr 1.15fr;
+      align-items: start;
+    }
+  }
+  .sl-dm-profil {
+    background: var(--sl-bialy);
+    border: 3px solid var(--sl-czarny);
+    border-radius: 1.35rem;
+    padding: 1.35rem;
+    box-shadow: 0.22rem 0.22rem 0 var(--sl-roz);
+  }
+  .sl-dm-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px dashed var(--sl-kreska);
+  }
+  .sl-dm-av {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    border: 3px solid var(--sl-czarny);
+    background: var(--sl-gradient-brand);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-headings);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .sl-dm-head strong {
+    display: block;
+    font-family: var(--font-headings);
+    font-size: 1.15rem;
+    color: var(--sl-czarny);
+  }
+  .sl-dm-head span {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--sl-indygo);
+  }
+  .sl-dm-bubble {
+    background: var(--sl-tlo);
+    border: 2.5px solid var(--sl-czarny);
+    border-radius: 1.1rem 1.1rem 1.1rem 0.35rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.95rem;
+    color: var(--sl-szary);
+  }
+  .sl-dm-telefon {
+    font-family: var(--font-headings);
+    font-size: clamp(1.4rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .sl-dm-telefon a {
+    color: var(--sl-czarny);
+  }
+  .sl-dm-telefon a:hover {
+    color: var(--sl-roz);
+  }
+  .sl-dm-godziny {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .sl-dm-godziny li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.35rem;
+    border-bottom: 1px solid var(--sl-kreska);
+    color: var(--sl-szary);
+    font-size: 0.9rem;
+  }
+  .sl-dm-form {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.35rem;
+    background: var(--sl-bialy);
+    border: 3px solid var(--sl-czarny);
+    border-radius: 1.35rem;
+    box-shadow: 0.22rem 0.22rem 0 var(--sl-indygo);
+  }
+  .sl-dm-form-label {
+    font-family: var(--font-headings);
+    font-size: 1.1rem;
+    color: var(--sl-czarny);
+    margin-bottom: 0.25rem;
+  }
+  .sl-dm-form label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--sl-czarny);
+  }
+  .sl-dm-form input,
+  .sl-dm-form textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border-radius: var(--sl-promien-maly);
+    border: 2.5px solid var(--sl-czarny);
+    background: var(--sl-tlo);
+    color: var(--sl-tekst);
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  .sl-dm-form input:focus,
+  .sl-dm-form textarea:focus {
+    outline: 3px solid color-mix(in srgb, var(--sl-roz) 45%, transparent);
+    outline-offset: 1px;
+  }
+  .sl-dm-info {
+    font-size: 0.82rem;
+    margin: 0;
+    max-width: none;
+  }
+</style>
+
+<section class="sl-pod">
+  <div class="sl-srodek">
+    <div class="sl-pod-top sl-reveal">
+      <span class="sl-pod-badge">DM</span>
+      <h1>Napisz do SocialLab</h1>
+    </div>
+
+    <div class="sl-kontakt-chat">
+      <div class="sl-dm-profil sl-reveal">
+        <div class="sl-dm-head">
+          <div class="sl-dm-av">SL</div>
+          <div>
+            <strong>{client.name}</strong>
+            <span>zwykle online · odpowiedź dziś</span>
+          </div>
+        </div>
+        <div class="sl-dm-bubble">
+          Hej! Opiszcie krótko markę i kanał — odpiszemy tego samego dnia roboczego.
+        </div>
+        <p class="sl-dm-telefon">
+          <a href={`tel:${telefon}`}>{client.phone}</a>
+        </p>
+        <p>
+          <a href={`mailto:${client.email}`}>{client.email}</a>
+        </p>
+        <p>{client.address}</p>
+        {
+          maGodziny && (
+            <ul class="sl-dm-godziny">
+              {Object.entries(client.hours).map(([dzien, zakres]) => (
+                <li>
+                  <span>{dzien}</span>
+                  <span>{zakres}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      <form
+        class="sl-dm-form sl-reveal"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+      >
+        <div class="sl-dm-form-label">Nowa wiadomość</div>
+        <input type="hidden" name="access_key" value={client.formKey} />
+        <input
+          type="hidden"
+          name="subject"
+          value={`Wiadomość ze strony ${client.name}`}
+        />
+        {
+          client.siteUrl && (
+            <input
+              type="hidden"
+              name="redirect"
+              value={`${client.siteUrl}/dziekujemy/`}
+            />
+          )
+        }
+        <input
+          type="checkbox"
+          name="botcheck"
+          style="display:none"
+          tabindex="-1"
+          autocomplete="off"
+        />
+        <label>
+          Imię i nazwisko
+          <input type="text" name="name" required />
+        </label>
+        <label>
+          Adres e-mail
+          <input type="email" name="email" required />
+        </label>
+        <label>
+          Wiadomość
+          <textarea name="message" rows="6" required></textarea>
+        </label>
+        <button type="submit" class="sl-przycisk">Wyślij DM</button>
+        <p class="sl-dm-info">
+          Wiadomość trafia na skrzynkę {client.name} ({client.email}). Formularz obsługuje
+          Web3Forms.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>

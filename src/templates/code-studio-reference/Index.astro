@@ -1,0 +1,468 @@
+---
+import { client } from '../../lib/active.js'
+
+const telefon = client.phone.replace(/\s/g, '')
+const maUslugi = client.services.length > 0
+const maRealizacje = client.specialtyItems.length > 0
+const maOpinie = client.reviews.length > 0
+---
+
+<style is:inline>
+  /* ===== HERO ===== */
+  .wf-hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-block: 8rem 4rem;
+    overflow: hidden;
+  }
+  .wf-hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        circle at 20% 30%,
+        color-mix(in srgb, var(--wf-fiolet) 22%, transparent) 0%,
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 80% 70%,
+        color-mix(in srgb, var(--wf-cyjan) 14%, transparent) 0%,
+        transparent 45%
+      ),
+      var(--wf-czarny);
+  }
+  .wf-hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(
+        color-mix(in srgb, var(--wf-bialy) 5%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--wf-bialy) 5%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 4rem 4rem;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+    animation: wf-grid 20s linear infinite;
+  }
+  @keyframes wf-grid {
+    0% {
+      transform: perspective(500px) rotateX(60deg) translateY(0);
+    }
+    100% {
+      transform: perspective(500px) rotateX(60deg) translateY(4rem);
+    }
+  }
+  .wf-hero .wf-srodek {
+    position: relative;
+    z-index: 2;
+  }
+  .wf-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--wf-bialy) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 10%, transparent);
+    color: var(--wf-cyjan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.5rem;
+  }
+  .wf-hero-eyebrow::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--wf-cyjan);
+    box-shadow: 0 0 0.75rem var(--wf-cyjan);
+  }
+  .wf-hero h1 {
+    max-width: 14ch;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, var(--wf-bialy) 0%, var(--wf-cyjan) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .wf-hero p {
+    font-size: clamp(1.125rem, 1.5vw, 1.4rem);
+    max-width: 55ch;
+    margin-bottom: 2.5rem;
+  }
+  .wf-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 4rem;
+  }
+  .wf-hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+  }
+  .wf-hero-stat strong {
+    display: block;
+    font-family: var(--font-headings);
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--wf-bialy);
+    line-height: 1;
+  }
+  .wf-hero-stat span {
+    font-size: 0.9rem;
+    color: var(--wf-szary);
+  }
+
+  /* ===== SECTIONS ===== */
+  .wf-sekcja {
+    padding-block: 6rem;
+    position: relative;
+  }
+  .wf-sekcja-naglowek {
+    margin-bottom: 3.5rem;
+  }
+  .wf-sekcja-eyebrow {
+    display: block;
+    color: var(--wf-cyjan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .wf-sekcja h2 {
+    max-width: 20ch;
+  }
+  .wf-sekcja-naglowek p {
+    max-width: 55ch;
+    font-size: 1.1rem;
+  }
+
+  /* ===== USŁUGI ===== */
+  .wf-uslugi-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .wf-uslugi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .wf-usluga {
+    padding: 2rem;
+    border-radius: var(--wf-promien);
+    background: color-mix(in srgb, var(--wf-bialy) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .wf-usluga:hover {
+    transform: translateY(-0.35rem);
+    border-color: color-mix(in srgb, var(--wf-cyjan) 40%, transparent);
+    box-shadow: var(--wf-cien-glow);
+  }
+  .wf-uslaga-nr {
+    font-family: var(--font-headings);
+    font-size: 0.85rem;
+    color: var(--wf-cyjan);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .wf-usluga h3 {
+    color: var(--wf-bialy);
+    margin-bottom: 0.75rem;
+  }
+  .wf-usluga .cena {
+    display: inline-block;
+    margin-top: 1.25rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--wf-fiolet) 18%, transparent);
+    color: var(--wf-bialy);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  /* ===== REALIZACJE ===== */
+  .wf-realizacje-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .wf-realizacje-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .wf-realizacja {
+    position: relative;
+    padding: 2rem;
+    border-radius: var(--wf-promien);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--wf-fiolet) 12%, transparent) 0%,
+      color-mix(in srgb, var(--wf-bialy) 4%, transparent) 100%
+    );
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 10%, transparent);
+    overflow: hidden;
+  }
+  .wf-realizacja::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 8rem;
+    height: 8rem;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--wf-cyjan) 20%, transparent) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+  .wf-realizacja-tag {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--wf-cyjan) 12%, transparent);
+    color: var(--wf-cyjan);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .wf-realizacja h3 {
+    color: var(--wf-bialy);
+    margin-bottom: 0.5rem;
+  }
+
+  /* ===== PROCES ===== */
+  .wf-proces {
+    display: grid;
+    gap: 1.5rem;
+    counter-reset: krok;
+  }
+  @media (min-width: 48rem) {
+    .wf-proces {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .wf-proces-krok {
+    position: relative;
+    padding: 2rem 1.5rem;
+    border-radius: var(--wf-promien);
+    background: color-mix(in srgb, var(--wf-bialy) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+  }
+  .wf-proces-krok::before {
+    counter-increment: krok;
+    content: counter(krok, decimal-leading-zero);
+    display: block;
+    font-family: var(--font-headings);
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--wf-fiolet);
+    margin-bottom: 1rem;
+  }
+  .wf-proces-krok h3 {
+    color: var(--wf-bialy);
+    margin-bottom: 0.5rem;
+  }
+
+  /* ===== OPINIE ===== */
+  .wf-opinie-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .wf-opinie-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .wf-opinia {
+    padding: 2rem;
+    border-radius: var(--wf-promien);
+    background: color-mix(in srgb, var(--wf-bialy) 4%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 8%, transparent);
+  }
+  .wf-opinia p {
+    color: var(--wf-bialy);
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+  }
+  .wf-opinia footer {
+    color: var(--wf-cyjan);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  /* ===== CTA ===== */
+  .wf-cta-sekcja {
+    padding-block: 6rem;
+    text-align: center;
+  }
+  .wf-cta-box {
+    padding: 4rem 2rem;
+    border-radius: calc(var(--wf-promien) * 1.5);
+    background:
+      radial-gradient(
+        circle at 30% 20%,
+        color-mix(in srgb, var(--wf-fiolet) 25%, transparent) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 70% 80%,
+        color-mix(in srgb, var(--wf-cyjan) 18%, transparent) 0%,
+        transparent 50%
+      ),
+      color-mix(in srgb, var(--wf-bialy) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--wf-bialy) 10%, transparent);
+  }
+  .wf-cta-box h2 {
+    margin: 0 auto 1rem;
+  }
+  .wf-cta-box p {
+    margin: 0 auto 2rem;
+  }
+</style>
+
+<section class="wf-hero">
+  <div class="wf-hero-bg"></div>
+  <div class="wf-hero-grid"></div>
+  <div class="wf-srodek">
+    <div class="wf-hero-eyebrow wf-reveal">Studio web development</div>
+    <h1 class="wf-reveal">{client.tagline}</h1>
+    {client.subtitle && <p class="wf-reveal">{client.subtitle}</p>}
+    <div class="wf-hero-cta wf-reveal">
+      <button class="wf-przycisk" data-wf-modal-open>Zapytaj o wycenę</button>
+      <a class="wf-przycisk wf-przycisk-obrys" href={`tel:${telefon}`}
+        >Zadzwoń: {client.phone}</a
+      >
+    </div>
+    <div class="wf-hero-stats wf-reveal">
+      <div class="wf-hero-stat"><strong>120+</strong><span>wdrożonych stron</span></div>
+      <div class="wf-hero-stat"><strong>6+</strong><span>lat doświadczenia</span></div>
+      <div class="wf-hero-stat">
+        <strong>98%</strong><span>zadowolonych klientów</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{
+  maUslugi && (
+    <section class="wf-sekcja" id="oferta">
+      <div class="wf-srodek">
+        <div class="wf-sekcja-naglowek wf-reveal">
+          <span class="wf-sekcja-eyebrow">Oferta</span>
+          <h2>Co dla Ciebie zrobimy</h2>
+          <p>
+            Każdy projekt zaczynamy od rozmowy o Twoim biznesie. Dopiero potem dobieramy
+            narzędzia.
+          </p>
+        </div>
+        <ul class="wf-uslugi-grid">
+          {client.services.map((u, i) => (
+            <li class="wf-usluga wf-reveal">
+              <span class="wf-uslaga-nr">0{i + 1}</span>
+              <h3>{u.name}</h3>
+              <p>{u.description}</p>
+              <span class="cena">{u.price}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+{
+  maRealizacje && (
+    <section class="wf-sekcja" id="realizacje">
+      <div class="wf-srodek">
+        <div class="wf-sekcja-naglowek wf-reveal">
+          <span class="wf-sekcja-eyebrow">{client.specialty}</span>
+          <h2>Wybrane projekty</h2>
+          <p>Zobacz, jak wyglądają strony, które pomagają naszym klientom zarabiać.</p>
+        </div>
+        <div class="wf-realizacje-grid">
+          {client.specialtyItems.map((p) => (
+            <article class="wf-realizacja wf-reveal">
+              <span class="wf-realizacja-tag">{p.extra}</span>
+              <h3>{p.name}</h3>
+              <p>{p.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<section class="wf-sekcja" id="proces">
+  <div class="wf-srodek">
+    <div class="wf-sekcja-naglowek wf-reveal">
+      <span class="wf-sekcja-eyebrow">Proces</span>
+      <h2>Jak wygląda współpraca</h2>
+      <p>Bez chaosu i przekroczonych terminów. Każdy etap masz potwierdzony na piśmie.</p>
+    </div>
+    <div class="wf-proces">
+      <div class="wf-proces-krok wf-reveal">
+        <h3>Rozmowa</h3>
+        <p>Poznajemy Twój biznes, cele i to, co chcesz przekazać odwiedzającym.</p>
+      </div>
+      <div class="wf-proces-krok wf-reveal">
+        <h3>Projekt</h3>
+        <p>Tworzymy układ, kolory i treści — wszystko dopasowane do Twojej marki.</p>
+      </div>
+      <div class="wf-proces-krok wf-reveal">
+        <h3>Kod</h3>
+        <p>Budujemy stronę od podstaw: szybko, bezpiecznie i zgodnie z SEO.</p>
+      </div>
+      <div class="wf-proces-krok wf-reveal">
+        <h3>Wdrożenie</h3>
+        <p>Testujemy, publikujemy i pokazujemy, jak zarządzać stroną.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{
+  maOpinie && (
+    <section class="wf-sekcja" id="opinie">
+      <div class="wf-srodek">
+        <div class="wf-sekcja-naglowek wf-reveal">
+          <span class="wf-sekcja-eyebrow">Opinie</span>
+          <h2>Co mówią nasi klienci</h2>
+        </div>
+        <div class="wf-opinie-grid">
+          {client.reviews.map((o) => (
+            <blockquote class="wf-opinia wf-reveal">
+              <p>"{o.text}"</p>
+              <footer>— {o.author}</footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<section class="wf-cta-sekcja">
+  <div class="wf-srodek">
+    <div class="wf-cta-box wf-reveal">
+      <h2>Gotowy na nową stronę?</h2>
+      <p>Porozmawiajmy o tym, jak możemy pomóc Twojej firmie zaistnieć w internecie.</p>
+      <button class="wf-przycisk" data-wf-modal-open>Darmowa wycena</button>
+    </div>
+  </div>
+</section>
